@@ -75,6 +75,17 @@ nav button{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:
 .say{display:inline-flex;gap:8px;align-items:center;justify-content:center;height:48px;border-radius:16px;background:#4253c9;font-weight:800;width:100%;margin-top:10px}
 .spark{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;animation:fall 2s ease-in forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+.inp{display:block;width:100%;height:56px;margin:8px 0 12px;padding:0 16px;border-radius:18px;border:2px solid #6c7cf0;background:#131b46;color:#fff;font:700 20px Nunito,system-ui,sans-serif}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.key{height:46px;border-radius:12px;background:var(--soft);font-size:19px;font-weight:800}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.card.line{padding:14px 18px}.line .mut{text-align:right}
+.del{width:44px;height:44px;flex:none;border-radius:14px;background:var(--soft)}
+.bubble{max-width:85%;width:fit-content;margin:10px 0;padding:12px 16px;border-radius:22px 22px 22px 6px;background:#fff;color:var(--bg)}
+.bubble.me{margin-left:auto;border-radius:22px 22px 6px 22px;background:var(--mint)}
+.hear{display:flex;align-items:center;gap:6px;margin-top:8px;height:40px;padding:0 14px;border-radius:14px;background:#4253c9;color:#fff;font-weight:800}
+.tokens{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}.answer{min-height:76px;padding:12px;border-radius:20px;border:2px dashed #6c7cf0;align-content:center}
+.token{min-height:48px;padding:8px 16px;border-radius:16px;background:#fff;color:var(--bg);font-weight:800;font-size:18px;box-shadow:0 4px 0 #8f9ad0}
+.toast{position:fixed;z-index:8;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));max-width:428px;margin:auto;padding:14px 16px;border-radius:18px;background:#fff;color:var(--bg);font-weight:800;box-shadow:0 12px 30px #0008;text-align:center}
+.text{margin:14px 0;padding:18px;border-radius:24px;background:#fff;color:var(--bg);font-size:22px;line-height:2}.w{font-weight:800;border-radius:8px;padding:0 2px}.w.sel{background:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -85,32 +96,65 @@ nav button{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:
 <script>
 // слово: українська|російська|англійська|словацька
 const T=[
-["Привітання","#6fe3c1",'<path d="M4 5h16v11H9l-5 4z"/>',["привіт|привет|hello|ahoj","добрий день|добрый день|good afternoon|dobrý deň","доброго ранку|доброе утро|good morning|dobré ráno","добрий вечір|добрый вечер|good evening|dobrý večer","дякую|спасибо|thank you|ďakujem","будь ласка|пожалуйста|please|prosím","так|да|yes|áno","ні|нет|no|nie","до побачення|до свидания|goodbye|dovidenia","вибачте|извините|sorry|prepáčte","Як справи?|Как дела?|How are you?|Ako sa máš?","Мене звати…|Меня зовут…|My name is…|Volám sa…"]],
+["Привітання","#6fe3c1",'<path d="M4 5h16v11H9l-5 4z"/>',["привіт|привет|hello|ahoj","добрий день|добрый день|good afternoon|dobrý deň","доброго ранку|доброе утро|good morning|dobré ráno","добрий вечір|добрый вечер|good evening|dobrý večer","дякую|спасибо|thank you|ďakujem","будь ласка|пожалуйста|please|prosím","так|да|yes|áno","ні|нет|no|nie","до побачення|до свидания|goodbye|dovidenia","вибачте (на «ви»)|извините (на «вы»)|sorry|prepáčte","Як справи? (на «ти»)|Как дела? (на «ты»)|How are you?|Ako sa máš?","Мене звати…|Меня зовут…|My name is…|Volám sa…"]],
 ["Їжа","#ffb547",'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3"/>',["вода|вода|water|voda","хліб|хлеб|bread|chlieb","молоко|молоко|milk|mlieko","яблуко|яблоко|apple|jablko","м'ясо|мясо|meat|mäso","сир|сыр|cheese|syr","кава|кофе|coffee|káva","суп|суп|soup|polievka","чай|чай|tea|čaj","яйце|яйцо|egg|vajce","Рахунок, будь ласка|Счёт, пожалуйста|The bill, please|Účet, prosím","Смачного|Приятного аппетита|Enjoy your meal|Dobrú chuť"]],
-["Місто","#aab6ff",'<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',["вокзал|вокзал|station|stanica","квиток|билет|ticket|lístok","лікарня|больница|hospital|nemocnica","вулиця|улица|street|ulica","автобус|автобус|bus|autobus","аптека|аптека|pharmacy|lekáreň","поїзд|поезд|train|vlak","зупинка|остановка|bus stop|zastávka","ліворуч|налево|to the left|doľava","праворуч|направо|to the right|doprava","Де вокзал?|Где вокзал?|Where is the station?|Kde je stanica?"]],
-["Магазин","#ff9fb2",'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',["магазин|магазин|shop|obchod","гроші|деньги|money|peniaze","ціна|цена|price|cena","дорогий|дорогой|expensive|drahý","дешевий|дешёвый|cheap|lacný","каса|касса|checkout|pokladňa","пакет|пакет|bag|taška","картка|карта|card|karta","Скільки це коштує?|Сколько это стоит?|How much is it?|Koľko to stojí?","Я хотів би…|Я хотел бы…|I would like…|Chcel by som…"]],
-["Дім","#7fd4ff",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',["дім|дом|house|dom","квартира|квартира|flat|byt","кімната|комната|room|izba","кухня|кухня|kitchen|kuchyňa","вікно|окно|window|okno","двері|дверь|door|dvere","стіл|стол|table|stôl","стілець|стул|chair|stolička","ліжко|кровать|bed|posteľ","ключ|ключ|key|kľúč"]]
+["Місто","#aab6ff",'<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',["вокзал, станція|вокзал, станция|station|stanica","квиток|билет|ticket|lístok","лікарня|больница|hospital|nemocnica","вулиця|улица|street|ulica","автобус|автобус|bus|autobus","аптека|аптека|pharmacy|lekáreň","поїзд|поезд|train|vlak","зупинка|остановка|bus stop|zastávka","ліворуч|налево|to the left|doľava","праворуч|направо|to the right|doprava","Де вокзал?|Где вокзал?|Where is the station?|Kde je stanica?"]],
+["Магазин","#ff9fb2",'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',["магазин|магазин|shop|obchod","гроші|деньги|money|peniaze","ціна|цена|price|cena","дорогий|дорогой|expensive|drahý","дешевий|дешёвый|cheap|lacný","каса|касса|checkout|pokladňa","сумка|сумка|bag|taška","картка|карта|card|karta","Скільки це коштує?|Сколько это стоит?|How much is it?|Koľko to stojí?","Я хотів би… (каже чоловік)|Я хотел бы… (говорит мужчина)|I would like…|Chcel by som…"]],
+["Дім","#7fd4ff",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',["дім|дом|house|dom","квартира|квартира|flat|byt","кімната|комната|room|izba","кухня|кухня|kitchen|kuchyňa","вікно|окно|window|okno","двері|дверь|door|dvere","стіл|стол|table|stôl","стілець|стул|chair|stolička","ліжко|кровать|bed|posteľ","ключ|ключ|key|kľúč"]],
+["Числа","#d9b8ff",'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',["один|один|one|jeden","два|два|two|dva","три|три|three|tri","чотири|четыре|four|štyri","п'ять|пять|five|päť","шість|шесть|six|šesť","сім|семь|seven|sedem","вісім|восемь|eight|osem","дев'ять|девять|nine|deväť","десять|десять|ten|desať","двадцять|двадцать|twenty|dvadsať","сто|сто|hundred|sto"]],
+["Час","#ffd66b",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',["день|день|day|deň","тиждень|неделя|week|týždeň","місяць|месяц|month|mesiac","рік|год|year|rok","сьогодні|сегодня|today|dnes","завтра|завтра|tomorrow|zajtra","вчора|вчера|yesterday|včera","ранок|утро|morning|ráno","вечір|вечер|evening|večer","година|час|hour|hodina","Котра година?|Который час?|What time is it?|Koľko je hodín?"]],
+["Сім'я","#ffab8f",'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-7 10-7 10 0M14 20c0-5 7-5 7 0"/>',["сім'я|семья|family|rodina","мама|мама|mother|mama","батько|отец|father|otec","брат|брат|brother|brat","сестра|сестра|sister|sestra","син|сын|son|syn","донька|дочь|daughter|dcéra","бабуся|бабушка|grandmother|babka","дідусь|дедушка|grandfather|dedko","друг (також: хлопець)|друг (также: парень)|friend|priateľ"]],
+["Навчання й робота","#8fe08f",'<path d="M4 5c3-2 6-1 8 1 2-2 5-3 8-1v14c-3-2-6-1-8 1-2-2-5-3-8-1zM12 6v14"/>',["робота|работа|work|práca","школа|школа|school|škola","університет|университет|university|univerzita","вчитель|учитель|teacher|učiteľ","студент|студент|student|študent","книга|книга|book|kniha","ручка|ручка|pen|pero","іспит|экзамен|exam|skúška","зарплата|зарплата|salary|plat","колега|коллега|colleague|kolega"]],
+["Лікар","#8fd8d8",'<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',["лікар|врач|doctor|lekár","голова|голова|head|hlava","зуб|зуб|tooth|zub","живіт|живот|stomach|brucho","жар, висока температура|жар, высокая температура|fever|horúčka","ліки|лекарство|medicine|liek","біль|боль|pain|bolesť","рецепт|рецепт|prescription|recept","У мене болить голова|У меня болит голова|I have a headache|Bolí ma hlava","Мені потрібен лікар|Мне нужен врач|I need a doctor|Potrebujem lekára"]]
 ].map(([name,color,icon,w])=>({name,color,icon,words:w.map(x=>x.split("|"))}));
-const ALL=T.flatMap(t=>t.words), GAP=[1,3,7,14,30];
+const T2=[
+["Подорожі","#7fd4ff",'<path d="M3 13l18-8-7 16-3-6z"/>',["подорож, дорога|путешествие, дорога|journey|cesta","аеропорт|аэропорт|airport|letisko","літак|самолёт|plane|lietadlo","готель|гостиница|hotel|hotel","валіза|чемодан|suitcase|kufor","паспорт|паспорт|passport|pas","кордон|граница|border|hranica","затримка (транспорту)|задержка (транспорта)|delay|meškanie","відпустка|отпуск|holiday|dovolenka","платформа на вокзалі|платформа на вокзале|platform|nástupište","квиток туди й назад|билет туда и обратно|return ticket|spiatočný lístok","Я хотів би забронювати номер (каже чоловік)|Я хотел бы забронировать номер (говорит мужчина)|I would like to book a room|Chcel by som si rezervovať izbu"]],
+["Погода й природа","#6fe3c1",'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11 1 4 4 0 0 0 1 7z"/>',["погода|погода|weather|počasie","дощ|дождь|rain|dážď","сніг|снег|snow|sneh","вітер|ветер|wind|vietor","сонце|солнце|sun|slnko","хмара|облако|cloud|oblak","гора|гора|mountain|hora","ліс|лес|forest|les","річка|река|river|rieka","озеро|озеро|lake|jazero","тепло|тепло|warm|teplo","прохолодно|прохладно|chilly|chladno"]],
+["Одяг","#ff9fb2",'<path d="M9 4l-6 4 2 4 2-1v9h10v-9l2 1 2-4-6-4a3 3 0 0 1-6 0z"/>',["одяг|одежда|clothes|oblečenie","сорочка|рубашка|shirt|košeľa","штани|брюки|trousers|nohavice","сукня|платье|dress|šaty","спідниця|юбка|skirt|sukňa","черевики, туфлі|ботинки, туфли|shoes|topánky","куртка|куртка|jacket|bunda","пальто|пальто|coat|kabát","светр|свитер|sweater|sveter","шапка|шапка|cap|čiapka","шкарпетки|носки|socks|ponožky","Чи можу я це приміряти?|Могу я это примерить?|Can I try it on?|Môžem si to vyskúšať?"]],
+["Тіло й здоров'я","#ffab8f",'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z"/>',["рука|рука|hand|ruka","нога|нога|leg|noha","спина|спина|back|chrbát","горло|горло|throat|hrdlo","око|глаз|eye|oko","вухо|ухо|ear|ucho","кашель|кашель|cough|kašeľ","нежить|насморк|runny nose|nádcha","страхування|страхование|insurance|poistenie","медичний огляд|медицинский осмотр|medical examination|vyšetrenie","записатися до лікаря|записаться к врачу|to make a doctor's appointment|objednať sa k lekárovi"]],
+["Житло","#ffd66b",'<path d="M5 21V4h14v17M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>',["орендна плата|арендная плата|rent|nájom","власник|владелец|owner|majiteľ","сусід|сосед|neighbour|sused","поверх|этаж|floor|poschodie","ліфт|лифт|lift|výťah","ванна кімната|ванная комната|bathroom|kúpeľňa","меблі|мебель|furniture|nábytok","холодильник|холодильник|fridge|chladnička","пральна машина|стиральная машина|washing machine|práčka","опалення|отопление|heating|kúrenie","договір|договор|contract|zmluva","студентський гуртожиток|студенческое общежитие|dormitory|internát"]],
+["Робота й університет","#aab6ff",'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V5h6v3M3 13h18"/>',["співбесіда|собеседование|job interview|pohovor","резюме|резюме|CV|životopis","досвід|опыт|experience|skúsenosť","начальник|начальник|boss|šéf","нарада|совещание|meeting|porada","перерва|перерыв|break|prestávka","шукати роботу|искать работу|to look for a job|hľadať prácu","заробляти|зарабатывать|to earn|zarábať","лекція|лекция|lecture|prednáška","семестр|семестр|semester|semester","стипендія|стипендия|scholarship|štipendium"]],
+["Кухня й ресторан","#ffb547",'<path d="M6 3v8a2 2 0 0 0 4 0V3M8 3v18M17 3c-3 2-3 9 0 10v8"/>',["сніданок|завтрак|breakfast|raňajky","обід|обед|lunch|obed","вечеря|ужин|dinner|večera","овочі|овощи|vegetables|zelenina","фрукти|фрукты|fruit|ovocie","картопля|картофель|potatoes|zemiaky","курятина|курятина|chicken|kuracie mäso","риба|рыба|fish|ryba","сіль|соль|salt|soľ","цукор|сахар|sugar|cukor","смачний|вкусный|tasty|chutný","меню|меню|menu|jedálny lístok","Чи є у вас вільний столик?|У вас есть свободный столик?|Do you have a free table?|Máte voľný stôl?"]],
+["Орієнтуємося в місті","#d9b8ff",'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',["прямо|прямо|straight ahead|rovno","перехрестя|перекрёсток|crossroads|križovatka","площа|площадь|square|námestie","міст|мост|bridge|most","пошта|почта|post office|pošta","банк|банк|bank|banka","церква|церковь|church|kostol","близько|близко|near|blízko","далеко|далеко|far|ďaleko","пересісти на інший транспорт|пересесть на другой транспорт|to change transport|prestúpiť","Як мені дістатися до центру?|Как мне добраться до центра?|How do I get to the centre?|Ako sa dostanem do centra?"]],
+["Документи й установи","#8fd8d8",'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',["посвідчення особи|удостоверение личности|ID card|občiansky preukaz","дозвіл на проживання|разрешение на проживание|residence permit|povolenie na pobyt","заява|заявление|application|žiadosť","бланк, анкета|бланк, анкета|printed form|tlačivo","підпис|подпись|signature|podpis","довідка, підтвердження|справка, подтверждение|confirmation|potvrdenie","термін, дата|срок, дата|deadline|termín","поліція у справах іноземців|полиция по делам иностранцев|foreign police|cudzinecká polícia","черга|очередь|queue|rad","адреса|адрес|address|adresa","заповнити (бланк)|заполнить (бланк)|to fill in|vyplniť","Де мені підписати?|Где мне подписать?|Where do I sign?|Kde mám podpísať?"]],
+["Вільний час","#8fe08f",'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',["захоплення, хобі|увлечение, хобби|hobby|koníček","кіно|кино|cinema|kino","концерт|концерт|concert|koncert","спорт|спорт|sport|šport","плавати|плавать|to swim|plávať","бігати|бегать|to run|behať","малювати|рисовать|to draw|kresliť","співати|петь|to sing|spievať","танцювати|танцевать|to dance|tancovať","подорожувати|путешествовать|to travel|cestovať","вихідні|выходные|weekend|víkend","Що ти робиш у вільний час?|Что ты делаешь в свободное время?|What do you do in your free time?|Čo robíš vo voľnom čase?"]],
+["Почуття й характер","#ffab8f",'<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9v1M15 9v1"/>',["щасливий|счастливый|happy|šťastný","сумний|грустный|sad|smutný","втомлений|уставший|tired|unavený","розгніваний|рассерженный|angry|nahnevaný","спокійний|спокойный|calm|pokojný","веселий|весёлый|cheerful|veselý","милий, приємний|милый, приятный|nice|milý","працьовитий|трудолюбивый|hard-working|pracovitý","лінивий|ленивый|lazy|lenivý","сором'язливий|застенчивый|shy|hanblivý","боятися|бояться|to be afraid|báť sa","радіти|радоваться|to be glad|tešiť sa"]],
+["Щоденні дії","#ffd66b",'<path d="M4 12a8 8 0 1 0 8-8M4 4v8h8"/>',["вставати|вставать|to get up|vstávať","прокидатися|просыпаться|to wake up|zobúdzať sa","вмиватися|умываться|to wash oneself|umývať sa","одягатися|одеваться|to get dressed|obliekať sa","снідати|завтракать|to have breakfast|raňajkovať","готувати їжу|готовить еду|to cook|variť","прибирати|убирать|to tidy up|upratovať","прати|стирать|to do the laundry|prať","повертатися|возвращаться|to return|vracať sa","відпочивати|отдыхать|to rest|oddychovať","іти спати|идти спать|to go to bed|ísť spať","забувати|забывать|to forget|zabúdať"]]
+].map(([name,color,icon,w])=>({name,color,icon,words:w.map(x=>x.split("|"))}));
+const BASE=T.concat(T2).flatMap(t=>t.words); let ALL=BASE; const GAP=[1,3,7,14,30];
 const $=id=>document.getElementById(id);
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 let D={};
 try{D=JSON.parse(localStorage.getItem("words")||"{}")||{}}catch(e){}
-const s={lang:D.s?.lang||"sk",nat:D.s?.nat||"uk"}, srs=D.srs||{}, days=D.days||{};
+const s={lang:D.s?.lang||"sk",nat:D.s?.nat||"uk",level:D.s?.level==="A2"?"A2":"A1"}, srs=D.srs||{}, days=D.days||{};
 // помилки з першої версії переносимо в повторення
 for(const k in D.hard||{}) srs[k]=srs[k]||{n:0,due:today(),e:1};
-const save=()=>{try{localStorage.setItem("words",JSON.stringify({s,srs,days}))}catch(e){}};
+const own=D.own||[], gram=D.gram||{};
+const save=()=>{try{localStorage.setItem("words",JSON.stringify({s,srs,days,own,gram}))}catch(e){}};
+const mine=()=>own.filter(w=>w[4]===s.lang), rebuild=()=>{ALL=BASE.concat(mine())};
+rebuild();
+const A2=()=>s.level==="A2", LV=()=>A2()?T2:T, lvWords=()=>LV().flatMap(t=>t.words), A1_LESSONS=9, A1_DIALOGS=4, A1_TEXTS=5, ofLevel=(list,n)=>list.map((_,i)=>i).filter(i=>A2()?i>=n:i<n);
 const nat=w=>w[s.nat==="uk"?0:1], tgt=w=>w[s.lang==="en"?2:3], key=w=>s.lang+":"+w[2];
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const learned=ws=>ws.filter(w=>srs[key(w)]?.n>0).length, pct=ws=>Math.round(learned(ws)/ws.length*100);
+const learned=ws=>ws.filter(w=>srs[key(w)]?.n>0).length, pct=ws=>ws.length?Math.round(learned(ws)/ws.length*100):0;
 const due=()=>ALL.filter(w=>srs[key(w)]&&srs[key(w)].due<=today());
 const streak=()=>{let d=today(),n=0;if(!days[d])d--;while(days[d]){n++;d--}return n};
 const svg=(p,z=24)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const SOUND='<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>';
 const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c}"></i></div>`;
+function toast(text){
+ document.querySelector(".toast")?.remove();
+ const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=text;
+ document.body.append(t);setTimeout(()=>t.remove(),4500);
+}
+window.speechSynthesis?.getVoices();
 function speak(w,rate){
  if(!window.speechSynthesis)return;
  const u=new SpeechSynthesisUtterance(tgt(w));u.lang=s.lang==="en"?"en-GB":"sk-SK";u.rate=rate||.85;
+ const want=s.lang==="en"?"en":"sk", voices=speechSynthesis.getVoices();
+ const v=voices.find(x=>x.lang.toLowerCase().startsWith(want));
+ if(voices.length&&!v)return toast(want==="sk"?"На цьому пристрої немає словацького голосу. Додай його в налаштуваннях.":"На цьому пристрої немає англійського голосу.");
+ if(v)u.voice=v;
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 function answer(w,ok){
@@ -131,24 +175,31 @@ function go(t){
  ({home,topics,review,me})[t]();
 }
 function home(){
- const next=T.find(t=>pct(t.words)<100)||T[0], done=days[today()]||0;
- screen(`<div class="mut">${s.lang==="sk"?"Словацька":"Англійська"} · A1</div><h1>${s.lang==="sk"?"Ahoj!":"Hello!"}</h1>
+ const next=LV().find(t=>pct(t.words)<100)||LV()[0], done=days[today()]||0;
+ screen(`<div class="mut">${s.lang==="sk"?"Словацька":"Англійська"} · ${s.level}</div><h1>${s.lang==="sk"?"Ahoj!":"Hello!"}</h1>
  <div class="hero"><div><div class="mut" style="color:#e4e8ff">Наступна тема</div><b style="font-size:26px">${next.name}</b></div>
  <svg viewBox="0 0 350 150" preserveAspectRatio="none" aria-hidden="true"><circle class="halo" cx="278" cy="42" r="40" fill="#ffb54740"/><circle cx="278" cy="42" r="23" fill="#ffc15e"/><g class="stars" fill="#fff"><circle cx="40" cy="22" r="2"/><circle cx="108" cy="40" r="1.5"/><circle cx="222" cy="16" r="1.5"/><circle cx="328" cy="78" r="1.5"/></g><g class="cloud" fill="#ffffff55"><ellipse cx="30" cy="62" rx="30" ry="9"/><ellipse cx="42" cy="55" rx="17" ry="11"/></g><path d="M0 150L80 52L132 108L190 32L262 120L302 82L350 130V150Z" fill="#7d8cf5"/><path d="M174 52L190 32L208 54L197 49L189 60L182 49ZM66 69L80 52L96 69L85 66L78 74Z" fill="#fff"/><path d="M0 150L62 100L124 142L222 86L292 138L350 108V150Z" fill="#2a3790"/></svg>
  <p><button class="cta" id="start" style="margin:0">Почати урок</button></p></div>
- <div class="grid three"><div class="card stat"><b style="color:var(--gold)">${streak()}</b><span class="mut">днів поспіль</span></div><div class="card stat"><b style="color:var(--mint)">${learned(ALL)}</b><span class="mut">слів і фраз</span></div><div class="card stat"><b style="color:var(--lav)">${pct(ALL)}%</b><span class="mut">курсу</span></div></div>
+ <div class="grid three"><div class="card stat"><b style="color:var(--gold)">${streak()}</b><span class="mut">днів поспіль</span></div><div class="card stat"><b style="color:var(--mint)">${learned(ALL)}</b><span class="mut">слів і фраз</span></div><div class="card stat"><b style="color:var(--lav)">${pct(lvWords())}%</b><span class="mut">рівня ${s.level}</span></div></div>
  <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:16px">${ring(Math.min(100,Math.round(done/30*100)),"var(--mint)","var(--soft)","var(--card)")}<div><b>Ціль на сьогодні</b><div class="mut">${Math.min(done,30)} з 30 відповідей</div></div></div>
  ${due().length?`<button class="cta" id="rev">Повторити: ${due().length}</button>`:""}`);
  $("start").onclick=()=>topic(next);
  if($("rev"))$("rev").onclick=()=>start(due(),"quiz");
 }
 function topics(){
- screen(`<h1>Теми</h1><div class="mut">Рівень A1</div><div class="list">${T.map(t=>`<button class="tile topic" style="background:radial-gradient(circle at 15% 0,#ffffff80,#ffffff00 60%),${t.color}">${svg(t.icon,110)}<div class="ico">${svg(t.icon,28)}</div><div style="flex:1"><b>${t.name}</b><div>${learned(t.words)} з ${t.words.length}</div></div>${ring(pct(t.words),"#0d1333","#0d133330","#ffffffee")}</button>`).join("")}</div>`);
- on(".topic",(el,i)=>topic(T[i]));
+ screen(`<h1>Теми</h1><div class="row">${["A1","A2"].map(v=>`<button class="chip ${s.level===v?"on":""}" data-lv="${v}" aria-pressed="${s.level===v}">Рівень ${v}</button>`).join("")}</div><div class="row" style="margin-top:12px">${[["sk","Словацька"],["en","Англійська"]].map(([v,l])=>`<button class="chip ${s.lang===v?"on":""}" data-l="${v}" aria-pressed="${s.lang===v}">${l}</button>`).join("")}</div>${s.lang==="en"?'<p class="mut">Граматика, діалоги, фрази та читання поки є тільки для словацької.</p>':""}<button class="cta" id="ex">Іспит ${s.level}${gram[examKey()]!=null?` · найкращий ${gram[examKey()]}%`:""}</button><div class="grid" style="margin-top:14px;gap:0 10px">${s.lang==="sk"?'<button class="say" id="gr">Граматика</button>':""}${s.lang==="sk"?'<button class="say" id="dl">Діалоги</button><button class="say" id="ph">Скласти фразу</button><button class="say" id="rd">Читання</button>':""}<button class="say" id="sp">Говоріння</button><button class="say" id="mw">Мій словник</button></div><div class="list">${LV().map(t=>`<button class="tile topic" style="background:radial-gradient(circle at 15% 0,#ffffff80,#ffffff00 60%),${t.color}">${svg(t.icon,110)}<div class="ico">${svg(t.icon,28)}</div><div style="flex:1"><b>${t.name}</b><div>${learned(t.words)} з ${t.words.length}</div></div>${ring(pct(t.words),"#0d1333","#0d133330","#ffffffee")}</button>`).join("")}</div>`);
+ on(".topic",(el,i)=>topic(LV()[i]));
+ on("[data-lv]",b=>{s.level=b.dataset.lv;save();topics()});
+ if($("gr"))$("gr").onclick=grammar;
+ $("mw").onclick=dictionary;
+ $("sp").onclick=speaking;
+ $("ex").onclick=exam;
+ on("[data-l]",b=>{s.lang=b.dataset.l;rebuild();save();topics()});
+ if($("dl")){$("dl").onclick=dialogs;$("ph").onclick=()=>build(shuffle(A2()?P2:P).slice(0,8),0,0);$("rd").onclick=reading}
 }
 function topic(t){
  screen(`<button class="mut" id="back">← Теми</button><div class="card" style="margin-top:14px"><div class="ico" style="background:${t.color}">${svg(t.icon,28)}</div><h1>${t.name}</h1><div class="mut">${t.words.length} слів і фраз</div>${bar(pct(t.words),t.color)}</div>
- <button class="cta" data-m="cards">1. Вчити картки</button><button class="cta" data-m="quiz">2. Тест</button><button class="cta" data-m="listen">3. На слух</button>`);
+ <button class="cta" data-m="cards">1. Вчити картки</button><button class="cta" data-m="quiz">2. Тест</button><button class="cta" data-m="write">3. Написати</button><button class="cta" data-m="listen">4. На слух</button>`);
  $("back").onclick=()=>go("topics");
  on("[data-m]",b=>start(t.words,b.dataset.m));
 }
@@ -170,6 +221,22 @@ function step(){
   $("flip").onclick=()=>$("flip").classList.toggle("on");
   $("say").onclick=()=>speak(w);$("slow").onclick=()=>speak(w,.55);
   $("again").onclick=()=>next(false);$("know").onclick=()=>next(true);
+ }else if(L.mode==="write"){
+  const letters=s.lang==="sk"?"á ä č ď é í ĺ ľ ň ó ô ŕ š ť ú ý ž".split(" "):[];
+  screen(`${top}<div class="card" style="text-align:center;padding:26px 18px;margin-top:10px"><div class="mut">Напиши ${s.lang==="sk"?"словацькою":"англійською"}</div><b style="font-size:28px">${nat(w)}</b></div>
+  <input id="inp" class="inp" aria-label="Твоя відповідь" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <div class="keys">${letters.map(c=>`<button class="key">${c}</button>`).join("")}</div><div id="after"><button class="cta" id="check">Перевірити</button></div>`,"slide");
+  const inp=$("inp");
+  on(".key",b=>{inp.setRangeText(b.textContent,inp.selectionStart,inp.selectionEnd,"end");inp.focus()});
+  const norm=x=>x.toLowerCase().replace(/[.,!?…]/g,"").replace(/[’`]/g,"'").trim().replace(/\s+/g," ");
+  const plain=x=>norm(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const check=()=>{
+   if(inp.disabled||!inp.value.trim())return;inp.disabled=true;
+   const ok=norm(inp.value)===norm(tgt(w)), near=!ok&&plain(inp.value)===plain(tgt(w));
+   $("after").innerHTML=`<p style="text-align:center;font-weight:800;color:${ok?"var(--mint)":"var(--pink)"}">${ok?"Правильно!":near?"Майже! Перевір значки над буквами:":"Правильна відповідь:"} <span lang="${s.lang}">${tgt(w)}</span></p><button class="cta" id="next">Далі</button>`;
+   $("next").onclick=()=>next(ok);
+  };
+  $("check").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter")check()};
  }else{
   const listen=L.mode==="listen";
   const opts=shuffle([w,...shuffle(ALL.filter(x=>nat(x)!==nat(w))).slice(0,3)]);
@@ -195,6 +262,336 @@ function finish(){
  $("ok").onclick=()=>go(tab);
  if(L.right>=all*.8)for(let i=0;i<40;i++){const p=document.createElement("i");p.className="spark";p.style.cssText=`left:${Math.random()*100}vw;background:${["#ffb547","#6fe3c1","#ff9fb2","#aab6ff"][i%4]};animation-delay:${Math.random()*.6}s`;document.body.append(p);setTimeout(()=>p.remove(),2800)}
 }
+const G=[
+["Дієслово byť (бути)",[["ja som","я є"],["ty si","ти є"],["on, ona je","він, вона є"],["my sme","ми є"],["vy ste","ви є"],["oni sú","вони є"]],[["My ___ študenti.","sme","ste","sú"],["Ja ___ doma.","som","si","je"],["Oni ___ v škole.","sú","je","sme"],["Ty ___ lekár?","si","som","ste"]]],
+["Дієслово mať (мати)",[["ja mám","я маю"],["ty máš","ти маєш"],["on, ona má","він, вона має"],["my máme","ми маємо"],["vy máte","ви маєте"],["oni majú","вони мають"]],[["Ja ___ brata.","mám","máš","má"],["Ona ___ kľúč.","má","mám","majú"],["My ___ čas.","máme","máte","majú"],["Oni ___ dom.","majú","má","máme"]]],
+["Рід: ten, tá, to",[["ten dom","чоловічий: часто на приголосний"],["tá voda","жіночий: часто на -a"],["to mlieko","середній: часто на -o, -e"]],[["___ káva","tá","ten","to"],["___ stôl","ten","tá","to"],["___ okno","to","ten","tá"],["___ škola","tá","to","ten"]]],
+["Заперечення",[["nemám","не маю (ne- разом із дієсловом)"],["neviem","не знаю"],["nie som","я не є (з byť окремо nie)"],["nie je","немає, не є"]],[["Ja ___ doktor.","nie som","nesom","nemám"],["___ čas. (не маю)","Nemám","Nie mám","Nie som"],["To ___ pravda.","nie je","neje","nemá"]]],
+["Питальні слова",[["kto","хто"],["čo","що"],["kde","де"],["kedy","коли"],["prečo","чому"],["ako","як"],["koľko","скільки"]],[["___ je stanica? (де)","Kde","Kedy","Kto"],["___ to stojí? (скільки)","Koľko","Ako","Čo"],["___ je to? (хто)","Kto","Čo","Kde"],["___ príde vlak? (коли)","Kedy","Prečo","Kde"]]],
+["Знахідний відмінок (однина)",[["káva → pijem kávu","жіночий на -a: -a → -u"],["brat → mám brata","чоловічий, особа чи тварина: + -a"],["dom → vidím dom","чоловічий, неживе: без змін"],["mlieko → pijem mlieko","середній: без змін"]],[["Pijem ___. (вода)","vodu","voda","vody"],["Mám ___. (сестра)","sestru","sestra","sestre"],["Vidím ___. (студент)","študenta","študent","študentu"],["Vidím ___. (стіл)","stôl","stola","stolu"],["Pijem ___. (молоко)","mlieko","mlieku","mlieka"]]],
+["Теперішній час",[["hľadať · robiť · študovať","шукати · робити · вчитися"],["hľadám · robím · študujem","я"],["hľadáš · robíš · študuješ","ти"],["hľadá · robí · študuje","він, вона"],["hľadáme · robíme · študujeme","ми"],["hľadáte · robíte · študujete","ви"],["hľadajú · robia · študujú","вони"]],[["Ja ___ prácu. (шукаю)","hľadám","hľadáš","hľadá"],["Čo ___? (ти робиш)","robíš","robím","robia"],["Oni ___ informatiku. (вивчають)","študujú","študujeme","študuje"],["Oni to ___. (роблять)","robia","robí","robíme"],["My ___ prácu. (шукаємо)","hľadáme","hľadáte","hľadajú"]]],
+["Минулий час",[["robil som / robila som","я робив / робила"],["robil si / robila si","ти робив / робила"],["on robil, ona robila","він, вона (без je)"],["robili sme","ми робили"],["robili ste","ви робили"],["oni robili","вони робили"],["Včera som bol doma.","som, si, sme, ste стоять на другому місці"]],[["Včera som ___ doma. (був, каже чоловік)","bol","bola","boli"],["Ona ___ v škole. (була)","bola","bol","bola je"],["Včera ___ pracovali. (ми)","sme","ste","som"],["On ___ kávu. (пив)","pil","pil je","pila"],["Čo si ___ včera? (робила, до жінки)","robila","robil","robili"]]],
+["Майбутній час",[["budem robiť","я буду робити"],["budeš robiť","ти будеш робити"],["bude robiť","він, вона буде робити"],["budeme robiť","ми будемо робити"],["budete robiť","ви будете робити"],["budú robiť","вони будуть робити"],["pôjdem","я піду (не «budem ísť»)"]],[["Zajtra ___ pracovať. (я)","budem","budeš","som"],["Ona ___ študovať. (буде)","bude","budem","budú"],["My ___ doma. (будемо)","budeme","budete","budú"],["Oni ___ variť. (будуть)","budú","bude","budeme"],["Zajtra ___ do školy. (я піду)","pôjdem","budem ísť","idem som"]]],
+["Де? Місцевий відмінок (v, na)",[["škola → v škole","у школі"],["mesto → v meste","у місті"],["obchod → v obchode","у магазині"],["stanica → na stanici","на вокзалі"],["práca → v práci","на роботі"]],[["Som v ___. (škola)","škole","školu","škola"],["Bývam v ___. (mesto)","meste","mesto","mesta"],["Sme na ___. (stanica)","stanici","stanicu","stanica"],["Pracuje v ___. (obchod)","obchode","obchod","obchodu"],["Žijem v ___. (Bratislava)","Bratislave","Bratislavu","Bratislava"]]],
+["Родовий: do, z, bez",[["do školy","до школи"],["z mesta","з міста"],["z Ukrajiny","з України"],["bez cukru","без цукру"],["pohár vody","склянка води"]],[["Idem do ___. (škola)","školy","škole","školu"],["Kávu bez ___, prosím. (cukor)","cukru","cukor","cukrom"],["Som z ___. (Ukrajina)","Ukrajiny","Ukrajine","Ukrajinu"],["Cestujem do ___. (mesto)","mesta","meste","mesto"],["Pohár ___, prosím. (voda)","vody","vodu","vode"]]],
+["Орудний: s ким? чим?",[["s mamou","з мамою"],["so sestrou","із сестрою"],["s bratom","з братом"],["s mliekom","з молоком"],["vlakom","поїздом (без прийменника)"]],[["Idem s ___. (mama)","mamou","mame","mamu"],["Hovorím s ___. (brat)","bratom","brata","bratovi"],["Cestujem ___. (vlak)","vlakom","vlak","vlaku"],["Čaj s ___, prosím. (mlieko)","mliekom","mlieko","mlieka"],["Býva so ___. (sestra)","sestrou","sestre","sestru"]]],
+["Можу, мушу, хочу, вмію",[["môžem, môžeš, môže","môcť: могти"],["musím, musíš, musí","musieť: мусити"],["chcem, chceš, chce","chcieť: хотіти"],["viem, vieš, vie","vedieť: вміти, знати"],["môžeme, môžete, môžu","ми, ви, вони можуть"]],[["Ja ___ ísť domov. (musieť)","musím","musíš","musí"],["___ mi pomôcť? (ty, môcť)","Môžeš","Môžem","Môže"],["Ona ___ dobre variť. (vedieť)","vie","viem","vieš"],["My ___ kávu. (chcieť)","chceme","chcete","chcú"],["Vy ___ zajtra prísť? (môcť)","môžete","môžeme","môžu"]]],
+["Порівняння: більший, найбільший",[["veľký → väčší → najväčší","великий"],["malý → menší → najmenší","малий"],["dobrý → lepší → najlepší","добрий"],["zlý → horší → najhorší","поганий"],["lacný → lacnejší → najlacnejší","дешевий"]],[["Bratislava je ___ ako Nitra. (veľký)","väčšia","veľká","najväčšia"],["Autobus je ___ ako vlak. (lacný)","lacnejší","lacný","najlacnejší"],["To bol môj ___ deň v roku. (dobrý)","najlepší","lepší","dobrý"],["Dnes je počasie ___ ako včera. (zlý)","horšie","zlé","najhoršie"],["Môj brat je ___ ako ja. (starý)","starší","starý","najstarší"]]],
+["Кому? Давальний відмінок",[["brat → bratovi","братові"],["mama → mame","мамі"],["mi, ti","мені, тобі"],["mu, jej","йому, їй"],["k lekárovi","до лікаря"]],[["Píšem ___. (brat)","bratovi","brata","bratom"],["Dám to ___. (mama)","mame","mamu","mamou"],["Idem k ___. (lekár)","lekárovi","lekára","lekárom"],["Pomôžeš ___? (ja)","mi","ma","mnou"],["Páči sa ___ to? (ty)","ti","ťa","tebou"]]],
+["Я хотів би: умовний спосіб",[["chcel by som","я хотів би (чоловік)"],["chcela by som","я хотіла б (жінка)"],["chcel by si","ти хотів би"],["chcel by","він хотів би"],["chceli by sme","ми хотіли б"]],[["Chcel by ___ kávu. (ja)","som","si","je"],["Chcela by ___ ísť domov? (ty)","si","som","sme"],["Radi by ___ prišli. (my)","sme","ste","som"],["Mohli by ___ mi pomôcť? (vy)","ste","sme","si"],["Ona by rada ___. (prísť)","prišla","prišiel","prišli"]]],
+["Дієслова із sa та si",[["volám sa","мене звати"],["učím sa","я вчуся"],["teším sa","я радію, чекаю"],["myslím si","я думаю"],["umývam si ruky","мию (собі) руки"]],[["Učím ___ po slovensky.","sa","si","som"],["Umývam ___ ruky.","si","sa","mi"],["Ako ___ voláš?","sa","si","ti"],["Kúpim ___ nový kabát.","si","sa","ja"],["Teším ___ na víkend.","sa","si","ma"]]],
+["Коли? Прийменники часу",[["v pondelok","у понеділок"],["o piatej","о п'ятій"],["cez víkend","на вихідних"],["po práci","після роботи"],["pred týždňom","тиждень тому"]],[["Prídem ___ pondelok.","v","o","po"],["Kurz sa začína ___ piatej.","o","v","na"],["Najprv pracujem. ___ práci idem domov.","Po","Pred","Cez"],["Bol som tam ___ týždňom.","pred","po","o"],["___ víkend budem doma.","Cez","O","Pred"]]],
+["Вид дієслова: робити й зробити",[["robiť → urobiť","робити → зробити"],["písať → napísať","писати → написати"],["čítať → prečítať","читати → прочитати"],["kupovať → kúpiť","купувати → купити"],["variť → uvariť","варити → зварити"]],[["Práve teraz ___ knihu.","čítam","prečítal","prečítať"],["Zajtra tú knihu ___ do konca.","prečítam","čítal","čítať"],["Včera som celú hodinu ___ list.","písal","napíšem","napísať"],["Hotovo! Už som úlohu ___.","urobil","robiť","urobím"],["Zajtra si ___ nový telefón.","kúpim","kupoval","kúpiť"]]]
+];
+const lessons=()=>ofLevel(G,A1_LESSONS);
+function grammar(){
+ const ids=lessons();
+ screen(`<button class="mut" id="back">← Теми</button><h1>Граматика</h1><div class="mut">Словацька · ${s.level}</div><div class="list">${ids.map(i=>{const g=G[i];return `<button class="card gr" style="text-align:left"><b>${g[0]}</b><div class="mut">${gram[i]!=null?`Найкращий результат: ${gram[i]} з ${g[2].length}`:"Ще не пройдено"}</div></button>`}).join("")}</div>`);
+ $("back").onclick=()=>go("topics");
+ on(".gr",(el,k)=>rule(ids[k]));
+}
+function rule(i){
+ const [name,table]=G[i];
+ screen(`<button class="mut" id="back">← Граматика</button><h1>${name}</h1><div class="card">${table.map(([a,b])=>`<div class="line"><b lang="sk">${a}</b><span class="mut">${b}</span></div>`).join("")}</div><button class="cta" id="try">Вправи</button>`);
+ $("back").onclick=grammar;$("try").onclick=()=>drill(i,0,0);
+}
+function drill(i,n,right){
+ const qs=G[i][2];
+ if(n>=qs.length){gram[i]=Math.max(gram[i]||0,right);save();screen(`<div class="card" style="text-align:center;margin-top:60px"><h1>${right} з ${qs.length}</h1><p class="mut">правильних відповідей</p><button class="cta" id="ok">Далі</button></div>`);$("ok").onclick=grammar;return}
+ const [q,good,...bad]=qs[n], opts=shuffle([good,...bad]);
+ screen(`<button class="mut" id="back">✕ Вийти</button><div class="card" style="text-align:center;padding:30px 18px;margin-top:12px"><div class="mut">Встав слово</div><b lang="sk" style="font-size:26px">${q}</b></div>${opts.map(o=>`<button class="opt" lang="sk">${o}</button>`).join("")}<div id="after"></div>`,"slide");
+ $("back").onclick=grammar;
+ let done=false;
+ on(".opt",(b,k)=>{
+  if(done)return;done=true;const ok=opts[k]===good;
+  if(!ok)b.classList.add("no");
+  document.querySelectorAll(".opt")[opts.indexOf(good)].classList.add("ok");
+  days[today()]=(days[today()]||0)+1;save();
+  $("after").innerHTML='<button class="cta" id="next">Далі</button>';
+  $("next").onclick=()=>drill(i,n+1,right+(ok?1:0));
+ });
+}
+// репліка: [співрозмовник], [правильна відповідь], хибна, хибна; кожна: словацька|українська|російська
+const DL=[
+["У кав'ярні",[["Dobrý deň, čo si prosíte?|Добрий день, що бажаєте?|Добрый день, что желаете?","Prosím si jednu kávu.|Одну каву, будь ласка.|Один кофе, пожалуйста.","Volám sa Peter.","Dovidenia."],["Chcete aj mlieko?|Хочете також молока?|Хотите также молока?","Áno, prosím.|Так, будь ласка.|Да, пожалуйста.","Je to vlak.","Mám dvadsať rokov."],["Ešte niečo?|Ще щось?|Что-то ещё?","Nie, ďakujem. Účet, prosím.|Ні, дякую. Рахунок, будь ласка.|Нет, спасибо. Счёт, пожалуйста.","Bolí ma hlava.","Dobré ráno."],["To budú tri eurá.|З вас три євро.|С вас три евро.","Nech sa páči.|Прошу, тримайте.|Вот, пожалуйста.","Kde je stanica?","Neviem, kto je to."]]],
+["У магазині",[["Dobrý deň, môžem vám pomôcť?|Добрий день, можу вам допомогти?|Добрый день, могу вам помочь?","Hľadám chlieb.|Я шукаю хліб.|Я ищу хлеб.","Som doma.","Dobrú noc."],["Chlieb je tam vľavo.|Хліб там ліворуч.|Хлеб там слева.","Ďakujem. Koľko stojí?|Дякую. Скільки коштує?|Спасибо. Сколько стоит?","Koľko je hodín?","Mám brata."],["Stojí dve eurá.|Коштує два євро.|Стоит два евро.","Dobre, vezmem si ho.|Добре, я його візьму.|Хорошо, я его возьму.","Je mi zle.","Volám sa Anna."],["Budete platiť kartou?|Платитимете карткою?|Будете платить картой?","Áno, kartou.|Так, карткою.|Да, картой.","Áno, autobusom.","Nie som lekár."]]],
+["У лікаря",[["Dobrý deň, čo vás trápi?|Добрий день, що вас турбує?|Добрый день, что вас беспокоит?","Bolí ma hlava.|У мене болить голова.|У меня болит голова.","Prosím si kávu.","Hľadám stanicu."],["Máte aj horúčku?|У вас є й температура?|У вас есть и температура?","Áno, mám.|Так, є.|Да, есть.","Áno, som.","Nie, nemáš."],["Odkedy vás to bolí?|Відколи болить?|С каких пор болит?","Od včera.|Від учора.|Со вчерашнего дня.","Do zajtra.","Za dve eurá."],["Predpíšem vám liek.|Я випишу вам ліки.|Я выпишу вам лекарство.","Ďakujem, pán doktor.|Дякую, пане лікарю.|Спасибо, доктор.","Dobrú chuť.","Rado sa stalo."]]],
+["В університеті",[["Ahoj, ako sa voláš?|Привіт, як тебе звати?|Привет, как тебя зовут?","Volám sa Alex.|Мене звати Алекс.|Меня зовут Алекс.","Mám sa dobre.","Som v škole."],["Odkiaľ si?|Звідки ти?|Откуда ты?","Som z Ukrajiny.|Я з України.|Я из Украины.","Idem do obchodu.","Mám sestru."],["Čo študuješ?|Що ти вивчаєш?|Что ты изучаешь?","Študujem informatiku.|Я вивчаю інформатику.|Я изучаю информатику.","Bývam na internáte.","Pijem čaj."],["Kde bývaš?|Де ти живеш?|Где ты живёшь?","Bývam na internáte.|Я живу в гуртожитку.|Я живу в общежитии.","Študujem tu rok.","Volám sa Alex."]]],
+["На вокзалі (A2)",[["Dobrý deň, čo si želáte?|Добрий день, що бажаєте?|Добрый день, что желаете?","Jeden lístok do Košíc, prosím.|Один квиток до Кошиць, будь ласка.|Один билет до Кошице, пожалуйста.","Bolí ma hrdlo.","Mám nový kabát."],["Jednosmerný alebo spiatočný?|В один бік чи туди й назад?|В одну сторону или туда и обратно?","Spiatočný, prosím.|Туди й назад, будь ласка.|Туда и обратно, пожалуйста.","Mám dvoch bratov.","Je mi zima."],["Vlak mešká desať minút.|Поїзд запізнюється на десять хвилин.|Поезд опаздывает на десять минут.","Z ktorého nástupišťa odchádza?|З якої платформи він відправляється?|С какой платформы он отправляется?","Koľko máš rokov?","Dobrú chuť."],["Z druhého nástupišťa.|З другої платформи.|Со второй платформы.","Ďakujem za informáciu.|Дякую за інформацію.|Спасибо за информацию.","Nech sa páči, sadnite si.","Teší ma, ja som lekár."]]],
+["У готелі (A2)",[["Dobrý večer, máte rezerváciu?|Добрий вечір, у вас є бронювання?|Добрый вечер, у вас есть бронь?","Áno, na meno Kovalenko.|Так, на прізвище Коваленко.|Да, на фамилию Коваленко.","Áno, mám horúčku.","Nie, je to vlak."],["Na koľko nocí?|На скільки ночей?|На сколько ночей?","Na dve noci.|На дві ночі.|На две ночи.","O druhej hodine.","Dva lístky."],["Tu je váš kľúč. Izba je na treťom poschodí.|Ось ваш ключ. Номер на третьому поверсі.|Вот ваш ключ. Номер на третьем этаже.","Sú v cene aj raňajky?|Сніданок входить у ціну?|Завтрак входит в цену?","Kde je moja sestra?","Máte horúčku?"],["Áno, raňajky sú od siedmej do desiatej.|Так, сніданок із сьомої до десятої.|Да, завтрак с семи до десяти.","Výborne, ďakujem.|Чудово, дякую.|Отлично, спасибо.","Nie, neviem plávať.","Dovidenia, pán lekár."]]],
+["Орендуємо квартиру (A2)",[["Dobrý deň, máte záujem o ten byt?|Добрий день, вас цікавить та квартира?|Добрый день, вас интересует та квартира?","Áno, môžem sa naň pozrieť?|Так, можна її подивитися?|Да, можно её посмотреть?","Áno, prosím si polievku.","Nie, volám sa Anna."],["Samozrejme. Je tu kuchyňa, kúpeľňa a jedna izba.|Звичайно. Тут кухня, ванна й одна кімната.|Конечно. Здесь кухня, ванная и одна комната.","Koľko je nájom?|Скільки коштує оренда?|Сколько стоит аренда?","Koľko je hodín?","Kde je stanica?"],["Štyristo eur mesačne aj s energiami.|Чотириста євро на місяць разом із комунальними.|Четыреста евро в месяц вместе с коммунальными.","Musím zaplatiť aj zálohu?|Чи треба платити ще й заставу?|Нужно ли платить ещё и залог?","Musím si obliecť bundu?","Máte voľný stôl?"],["Áno, jeden mesačný nájom.|Так, орендну плату за один місяць.|Да, арендную плату за один месяц.","Dobre, pošlite mi, prosím, zmluvu.|Добре, надішліть мені, будь ласка, договір.|Хорошо, пришлите мне, пожалуйста, договор.","Dobre, objednám si kávu.","Dobre, pôjdem plávať."]]],
+["Співбесіда (A2)",[["Dobrý deň, povedzte mi niečo o sebe.|Добрий день, розкажіть щось про себе.|Добрый день, расскажите что-нибудь о себе.","Som študent a hľadám brigádu.|Я студент і шукаю підробіток.|Я студент и ищу подработку.","Je zamračené a prší.","Chcem vrátiť sveter."],["Máte nejaké skúsenosti?|У вас є якийсь досвід?|У вас есть какой-нибудь опыт?","Áno, pracoval som v kaviarni.|Так, я працював у кав'ярні.|Да, я работал в кафе.","Áno, mám nádchu.","Áno, je to ďaleko."],["Aké jazyky ovládate?|Якими мовами ви володієте?|Какими языками вы владеете?","Ukrajinčinu, angličtinu a trochu slovenčinu.|Українською, англійською й трохи словацькою.|Украинским, английским и немного словацким.","Futbal a plávanie.","Pondelok a utorok."],["Kedy môžete začať?|Коли можете почати?|Когда можете начать?","Môžem začať od budúceho týždňa.|Можу почати з наступного тижня.|Могу начать со следующей недели.","Začal som sa smiať.","Pred dvoma rokmi."]]],
+["Запис до лікаря (A2)",[["Ambulancia, dobrý deň.|Амбулаторія, добрий день.|Амбулатория, добрый день.","Dobrý deň, chcel by som sa objednať.|Добрий день, я хотів би записатися.|Добрый день, я хотел бы записаться.","Dobrý deň, jeden lístok do Nitry.","Dobrý deň, hľadám bundu."],["Aké máte ťažkosti?|Що вас турбує?|Что вас беспокоит?","Bolí ma hrdlo a mám kašeľ.|У мене болить горло і кашель.|У меня болит горло и кашель.","Mám nový nábytok.","Rád tancujem."],["Môžete prísť zajtra o deviatej?|Можете прийти завтра о дев'ятій?|Можете прийти завтра в девять?","Áno, to mi vyhovuje.|Так, мені це підходить.|Да, мне это подходит.","Áno, to ma bolí.","Nie, je to veľmi chutné."],["Nezabudnite si preukaz poistenca.|Не забудьте страхову картку.|Не забудьте страховую карту.","Dobre, prinesiem ho.|Добре, я принесу її.|Хорошо, я принесу её.","Dobre, uvarím ho.","Dobre, zaspievam ho."]]],
+["В установі (A2)",[["Dobrý deň, s čím vám môžem pomôcť?|Добрий день, чим можу допомогти?|Добрый день, чем могу помочь?","Chcem podať žiadosť o pobyt.|Хочу подати заяву на проживання.|Хочу подать заявление на проживание.","Chcem si vyskúšať tieto nohavice.","Chcem jesť rybu."],["Máte vyplnené tlačivo?|Ви заповнили бланк?|Вы заполнили бланк?","Áno, nech sa páči.|Так, ось, будь ласка.|Да, вот, пожалуйста.","Áno, je teplo.","Nie, neviem spievať."],["Chýba tu potvrdenie o ubytovaní.|Тут бракує підтвердження про проживання.|Здесь не хватает подтверждения о жилье.","Dokedy ho musím priniesť?|До якого часу я мушу його принести?|До какого срока я должен его принести?","Kde si kúpim chlieb?","Ako chutí obed?"],["Do konca týždňa.|До кінця тижня.|До конца недели.","Rozumiem, ďakujem.|Зрозуміло, дякую.|Понятно, спасибо.","Smutné, že prší.","Dobrú chuť aj vám."]]]
+];
+// фраза: словацькою (різні порядки слів через /)|українською|російською
+const P=["Prosím si jednu kávu.|Мені одну каву, будь ласка.|Мне один кофе, пожалуйста.","Volám sa Peter.|Мене звати Петер.|Меня зовут Петер.","Som z Ukrajiny.|Я з України.|Я из Украины.","Kde je autobusová zastávka?|Де автобусна зупинка?|Где автобусная остановка?","Koľko to stojí?|Скільки це коштує?|Сколько это стоит?","Mám jedného brata.|У мене є один брат.|У меня есть один брат.","Idem do obchodu.|Я йду в магазин.|Я иду в магазин.","Bolí ma hlava.|У мене болить голова.|У меня болит голова.","Dnes nemám čas./Nemám dnes čas.|Сьогодні я не маю часу.|Сегодня у меня нет времени.","Bývam na internáte.|Я живу в гуртожитку.|Я живу в общежитии.","Moja sestra je študentka.|Моя сестра — студентка.|Моя сестра — студентка.","Kedy príde autobus?/Kedy autobus príde?|Коли приїде автобус?|Когда придёт автобус?","Chcel by som zaplatiť.|Я хотів би заплатити. (каже чоловік)|Я хотел бы заплатить. (говорит мужчина)","To je môj dom.|Це мій дім.|Это мой дом."];
+const P2=["Ako sa dostanem do centra?|Як мені дістатися до центру?|Как мне добраться до центра?","Vlak mešká desať minút./Vlak desať minút mešká.|Поїзд запізнюється на десять хвилин.|Поезд опаздывает на десять минут.","Môžem platiť kartou?/Môžem kartou platiť?|Можна платити карткою?|Можно платить картой?","Zajtra musím ísť k lekárovi./Musím zajtra ísť k lekárovi./Zajtra musím k lekárovi ísť.|Завтра мені треба йти до лікаря.|Завтра мне нужно идти к врачу.","Cez víkend pôjdeme na výlet./Pôjdeme cez víkend na výlet./Na výlet pôjdeme cez víkend.|На вихідних ми поїдемо на прогулянку за місто.|На выходных мы поедем на экскурсию за город.","Už dva roky bývam v meste./Bývam v meste už dva roky./V meste bývam už dva roky.|Уже два роки я живу в місті.|Уже два года я живу в городе.","Kde mám podpísať?|Де мені підписати?|Где мне подписать?","Môj byt je na treťom poschodí./Na treťom poschodí je môj byt.|Моя квартира на третьому поверсі.|Моя квартира на третьем этаже.","Dnes je chladnejšie ako včera./Je dnes chladnejšie ako včera.|Сьогодні прохолодніше, ніж учора.|Сегодня прохладнее, чем вчера.","Môžete to ešte raz zopakovať?/Môžete to zopakovať ešte raz?|Можете повторити це ще раз?|Можете повторить это ещё раз?","Každý deň sa učím po slovensky./Učím sa po slovensky každý deň./Po slovensky sa učím každý deň.|Щодня я вчу словацьку.|Каждый день я учу словацкий.","Chcel by som vrátiť tento sveter./Chcel by som tento sveter vrátiť.|Я хотів би повернути цей светр.|Я хотел бы вернуть этот свитер."];
+const tr=x=>x.split("|")[s.nat==="uk"?1:2], sk=x=>x.split("|")[0];
+const count=()=>{days[today()]=(days[today()]||0)+1;save()};
+const say=t=>speak([0,0,t,t]);
+function result(right,total,back){
+ screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><h1>${right} з ${total}</h1><p class="mut">правильних відповідей</p><button class="cta" id="ok">Далі</button></div>`);
+ $("ok").onclick=back;
+}
+function dialogs(){
+ const ids=ofLevel(DL,A1_DIALOGS);
+ $("nav").style.display="";
+ screen(`<button class="mut" id="back">← Теми</button><h1>Діалоги</h1><div class="list">${ids.map(i=>DL[i]).map(d=>`<button class="card dg" style="text-align:left"><b>${d[0]}</b><div class="mut">${d[1].length} репліки</div></button>`).join("")}</div>`);
+ $("back").onclick=()=>go("topics");
+ on(".dg",(el,k)=>talk(ids[k],0,0,""));
+}
+function talk(i,n,right,log){
+ $("nav").style.display="none";
+ const lines=DL[i][1];
+ if(n>=lines.length)return result(right,lines.length,dialogs);
+ const [them,good,...bad]=lines[n], opts=shuffle([sk(good),...bad]);
+ screen(`<button class="mut" id="back">✕ Вийти</button><h1>${DL[i][0]}</h1>${log}<div class="bubble"><b lang="sk">${sk(them)}</b><div>${tr(them)}</div><button class="hear" id="hear">${svg(SOUND,18)}Прослухати</button></div><div class="mut" style="margin-top:16px">Твоя відповідь:</div>${opts.map(o=>`<button class="opt" lang="sk">${o}</button>`).join("")}<div id="after"></div>`,"slide");
+ $("back").onclick=dialogs;$("hear").onclick=()=>say(sk(them));
+ let done=false;
+ on(".opt",(b,k)=>{
+  if(done)return;done=true;const ok=opts[k]===sk(good);
+  if(!ok)b.classList.add("no");
+  document.querySelectorAll(".opt")[opts.indexOf(sk(good))].classList.add("ok");
+  count();
+  $("after").innerHTML=`<p style="text-align:center">${tr(good)}</p><button class="cta" id="next">Далі</button>`;
+  const turn=`<div class="bubble" lang="sk">${sk(them)}</div><div class="bubble me" lang="sk">${sk(good)}</div>`;
+  $("next").onclick=()=>talk(i,n+1,right+(ok?1:0),log+turn);
+  $("next").scrollIntoView({block:"nearest"});
+ });
+}
+function build(list,n,right){
+ $("nav").style.display="none";
+ if(n>=list.length)return result(right,list.length,()=>go("topics"));
+ const x=list[n], answers=sk(x).split("/"), words=answers[0].replace(/[.?!]/g,"").split(" ");
+ let pool=shuffle(words.map((w,id)=>({w,id})));
+ if(pool.map(t=>t.w).join(" ")===words.join(" "))pool.reverse();
+ const picked=[];let done=false;
+ screen(`<button class="mut" id="back">✕ Вийти</button><div class="mut" style="text-align:right">${n+1} з ${list.length}</div><div class="card" style="text-align:center;margin-top:8px"><div class="mut">Склади словацькою</div><b style="font-size:22px">${tr(x)}</b></div><div id="line" class="tokens answer"></div><div id="bank" class="tokens"></div><div id="after"></div>`,"slide");
+ $("back").onclick=()=>go("topics");
+ const draw=()=>{
+  const chip=t=>`<button class="token" lang="sk" data-id="${t.id}">${t.w}</button>`;
+  $("line").innerHTML=picked.map(chip).join("");
+  $("bank").innerHTML=pool.map(chip).join("");
+  const move=(from,to)=>b=>{if(done)return;to.push(...from.splice(from.findIndex(t=>t.id==b.dataset.id),1));draw()};
+  on("#line .token",move(picked,pool));on("#bank .token",move(pool,picked));
+  $("after").innerHTML=pool.length?"":'<button class="cta" id="check">Перевірити</button>';
+  if($("check"))$("check").onclick=()=>{
+   done=true;count();
+   const mineText=picked.map(t=>t.w).join(" "), ok=answers.some(a=>a.replace(/[.?!]/g,"")===mineText);
+   $("after").innerHTML=`<p style="text-align:center;font-weight:800;color:${ok?"var(--mint)":"var(--pink)"}">${ok?"Правильно!":"Правильно так:"} <span lang="sk">${answers[0]}</span></p><button class="hear" id="hear" style="margin:auto">${svg(SOUND,18)}Прослухати</button><button class="cta" id="next">Далі</button>`;
+   $("hear").onclick=()=>say(answers[0]);
+   $("next").onclick=()=>build(list,n+1,right+(ok?1:0));
+  };
+ };
+ draw();
+}
+const examKey=()=>(A2()?"exam2_":"exam_")+s.lang;
+function exam(){
+ const base=lvWords(), words=shuffle(base).slice(0,s.lang==="sk"?14:20);
+ const qs=words.map((w,i)=>{
+  const back=i%2===1, show=back?nat:tgt, pick=back?tgt:nat;
+  const others=shuffle(base.filter(x=>pick(x)!==pick(w)&&show(x)!==show(w))).slice(0,3);
+  return {title:"Обери переклад",q:show(w),good:pick(w),opts:shuffle([pick(w),...others.map(pick)]),w};
+ });
+ if(s.lang==="sk")shuffle(lessons().flatMap(i=>G[i][2])).slice(0,6).forEach(([q,good,...bad])=>qs.push({title:"Встав слово",q,good,opts:shuffle([good,...bad])}));
+ question(shuffle(qs),0,0);
+}
+function question(qs,n,right){
+ $("nav").style.display="none";
+ if(n>=qs.length){
+  const score=Math.round(right/qs.length*100), k=examKey();
+  gram[k]=Math.max(gram[k]||0,score);save();
+  screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><h1>${score}%</h1><p style="font-weight:800;color:${score>=80?"var(--mint)":"var(--pink)"}">${score>=80?"Іспит складено!":"Поки не складено, потрібно 80%"}</p><p class="mut">${right} з ${qs.length} правильно</p><button class="cta" id="ok">Далі</button></div>`);
+  $("ok").onclick=()=>go("topics");return;
+ }
+ const x=qs[n];
+ screen(`<button class="mut" id="back">✕ Вийти</button><div class="mut" style="text-align:right">${n+1} з ${qs.length}</div>${bar(n/qs.length*100,"var(--gold)")}<div class="card" style="text-align:center;padding:28px 18px"><div class="mut">${x.title}</div><b style="font-size:26px">${x.q}</b></div>${x.opts.map(o=>`<button class="opt">${o}</button>`).join("")}`,"slide");
+ $("back").onclick=()=>go("topics");
+ let done=false;
+ on(".opt",(b,i)=>{
+  if(done)return;done=true;const ok=x.opts[i]===x.good;
+  b.classList.add(ok?"ok":"no");
+  if(!ok)document.querySelectorAll(".opt")[x.opts.indexOf(x.good)].classList.add("ok");
+  if(x.w&&!ok)answer(x.w,false);else count();
+  setTimeout(()=>{if(b.isConnected)question(qs,n+1,right+(ok?1:0))},ok?600:1400);
+ });
+}
+// тексти: назва, словацький текст, [український переклад, російський], питання [укр|рос, правильна, хибна, хибна]
+const RD=[
+["Môj deň","Volám sa Peter. Som študent. Ráno pijem kávu a jem chlieb. Potom idem do školy. Večer som doma a čítam knihu.",
+["Мене звати Петер. Я студент. Вранці я п'ю каву та їм хліб. Потім іду до школи. Увечері я вдома і читаю книгу.","Меня зовут Петер. Я студент. Утром я пью кофе и ем хлеб. Потом иду в школу. Вечером я дома и читаю книгу."],
+[["Хто Петер?|Кто Петер?","студент|студент","лікар|врач","вчитель|учитель"],["Що він п'є вранці?|Что он пьёт утром?","каву|кофе","чай|чай","молоко|молоко"],["Що він робить увечері?|Что он делает вечером?","читає книгу|читает книгу","працює|работает","спить|спит"]]],
+["Moja rodina","Mám malú rodinu. Moja mama je učiteľka a môj otec je lekár. Mám jednu sestru. Volá sa Anna a má desať rokov. Máme aj psa.",
+["У мене маленька сім'я. Моя мама вчителька, а тато лікар. У мене є одна сестра. Її звати Анна, їй десять років. У нас є також пес.","У меня маленькая семья. Моя мама учительница, а папа врач. У меня есть одна сестра. Её зовут Анна, ей десять лет. У нас есть также пёс."],
+[["Ким працює мама?|Кем работает мама?","вчителькою|учительницей","лікаркою|врачом","продавчинею|продавщицей"],["Скільки років Анні?|Сколько лет Анне?","десять|десять","дванадцять|двенадцать","двадцять|двадцать"],["Яка тварина є в сім'ї?|Какое животное есть в семье?","пес|пёс","кіт|кот","кінь|конь"]]],
+["V obchode","Včera som bol v obchode. Kúpil som chlieb, mlieko a jablká. Jablká boli lacné, ale syr bol drahý. Platil som kartou.",
+["Вчора я був у магазині. Я купив хліб, молоко та яблука. Яблука були дешеві, але сир був дорогий. Я платив карткою.","Вчера я был в магазине. Я купил хлеб, молоко и яблоки. Яблоки были дешёвые, но сыр был дорогой. Я платил картой."],
+[["Коли він був у магазині?|Когда он был в магазине?","вчора|вчера","сьогодні|сегодня","завтра|завтра"],["Що було дорогим?|Что было дорогим?","сир|сыр","хліб|хлеб","яблука|яблоки"],["Як він платив?|Как он платил?","карткою|картой","готівкою|наличными","телефоном|телефоном"]]],
+["Cesta do mesta","Zajtra pôjdem do mesta. Najprv pôjdem na zastávku. Autobus príde o ôsmej. V meste kúpim lístok na vlak. Potom navštívim kamaráta.",
+["Завтра я поїду в місто. Спочатку піду на зупинку. Автобус приїде о восьмій. У місті куплю квиток на поїзд. Потім відвідаю друга.","Завтра я поеду в город. Сначала пойду на остановку. Автобус придёт в восемь. В городе куплю билет на поезд. Потом навещу друга."],
+[["Коли він поїде в місто?|Когда он поедет в город?","завтра|завтра","вчора|вчера","сьогодні|сегодня"],["О котрій приїде автобус?|Во сколько придёт автобус?","о восьмій|в восемь","о сьомій|в семь","о десятій|в десять"],["Кого він відвідає?|Кого он навестит?","друга|друга","брата|брата","лікаря|врача"]]],
+["U lekára","Dnes sa necítim dobre. Bolí ma hlava a mám horúčku. Bol som u lekára. Lekár mi predpísal liek. Teraz musím ležať doma.",
+["Сьогодні я почуваюся недобре. У мене болить голова і жар. Я був у лікаря. Лікар виписав мені ліки. Тепер я мушу лежати вдома.","Сегодня я чувствую себя нехорошо. У меня болит голова и жар. Я был у врача. Врач выписал мне лекарство. Теперь я должен лежать дома."],
+[["Що болить?|Что болит?","голова|голова","зуб|зуб","живіт|живот"],["Чи є жар?|Есть ли жар?","так|да","ні|нет","про це не сказано|об этом не сказано"],["Що виписав лікар?|Что выписал врач?","ліки|лекарство","довідку|справку","квиток|билет"]]],
+["Víkend v horách","Minulý víkend sme boli v horách. Cestovali sme vlakom do Popradu. Ráno bolo chladno, ale neskôr svietilo slnko. Išli sme lesom k jazeru. Večer sme boli unavení, ale šťastní.",
+["Минулих вихідних ми були в горах. Ми їхали поїздом до Попрада. Вранці було прохолодно, але пізніше світило сонце. Ми йшли лісом до озера. Увечері ми були втомлені, але щасливі.","В прошлые выходные мы были в горах. Мы ехали поездом до Попрада. Утром было прохладно, но позже светило солнце. Мы шли лесом к озеру. Вечером мы были уставшие, но счастливые."],
+[["Де вони були на вихідних?|Где они были на выходных?","у горах|в горах","на морі|на море","удома|дома"],["Чим вони їхали?|На чём они ехали?","поїздом|поездом","автобусом|автобусом","машиною|на машине"],["Як вони почувалися ввечері?|Как они себя чувствовали вечером?","втомлені, але щасливі|уставшие, но счастливые","сумні|грустные","розгнівані|рассерженные"]]],
+["Nový byt","Od septembra bývam v novom byte. Byt je na druhom poschodí a nemá výťah. Mám malú izbu, kuchyňu a kúpeľňu. Nájom je tristo eur mesačne. Moji susedia sú veľmi milí.",
+["Із вересня я живу в новій квартирі. Квартира на другому поверсі, і ліфта немає. У мене маленька кімната, кухня та ванна. Оренда — триста євро на місяць. Мої сусіди дуже милі.","С сентября я живу в новой квартире. Квартира на втором этаже, и лифта нет. У меня маленькая комната, кухня и ванная. Аренда — триста евро в месяц. Мои соседи очень милые."],
+[["На якому поверсі квартира?|На каком этаже квартира?","на другому|на втором","на третьому|на третьем","на першому|на первом"],["Скільки коштує оренда?|Сколько стоит аренда?","300 євро|300 евро","200 євро|200 евро","400 євро|400 евро"],["Які сусіди?|Какие соседи?","дуже милі|очень милые","галасливі|шумные","сердиті|сердитые"]]],
+["Hľadám brigádu","Som študentka a potrebujem peniaze. Preto si hľadám brigádu. Poslala som životopis do jednej kaviarne. Včera mi zavolali a pozvali ma na pohovor. Pohovor bude v piatok o desiatej.",
+["Я студентка, і мені потрібні гроші. Тому я шукаю підробіток. Я надіслала резюме в одну кав'ярню. Вчора мені зателефонували й запросили на співбесіду. Співбесіда буде в п'ятницю о десятій.","Я студентка, и мне нужны деньги. Поэтому я ищу подработку. Я отправила резюме в одно кафе. Вчера мне позвонили и пригласили на собеседование. Собеседование будет в пятницу в десять."],
+[["Чому вона шукає підробіток?|Почему она ищет подработку?","потрібні гроші|нужны деньги","їй нудно|ей скучно","хоче нових друзів|хочет новых друзей"],["Куди вона надіслала резюме?|Куда она отправила резюме?","у кав'ярню|в кафе","у банк|в банк","у готель|в гостиницу"],["Коли співбесіда?|Когда собеседование?","у п'ятницю о десятій|в пятницу в десять","у понеділок о десятій|в понедельник в десять","у п'ятницю о дев'ятій|в пятницу в девять"]]],
+["Na úrade","Dnes som bol na cudzineckej polícii. Pred budovou stál dlhý rad. Čakal som takmer dve hodiny. Úradníčka skontrolovala moje dokumenty. Chýbalo jedno potvrdenie, preto sa musím vrátiť budúci týždeň.",
+["Сьогодні я був у поліції у справах іноземців. Перед будівлею стояла довга черга. Я чекав майже дві години. Службовиця перевірила мої документи. Бракувало однієї довідки, тому я мушу повернутися наступного тижня.","Сегодня я был в полиции по делам иностранцев. Перед зданием стояла длинная очередь. Я ждал почти два часа. Сотрудница проверила мои документы. Не хватало одной справки, поэтому я должен вернуться на следующей неделе."],
+[["Скільки він чекав?|Сколько он ждал?","майже дві години|почти два часа","пів години|полчаса","весь день|весь день"],["Чого бракувало?|Чего не хватало?","однієї довідки|одной справки","паспорта|паспорта","фотографії|фотографии"],["Коли він повернеться?|Когда он вернётся?","наступного тижня|на следующей неделе","завтра|завтра","через місяць|через месяц"]]],
+["Môj bežný deň","Vstávam o siedmej. Najprv sa umyjem a oblečiem. Potom si urobím raňajky. Do školy chodím pešo, lebo je blízko. Po škole sa učím po slovensky a večer si čítam.",
+["Я встаю о сьомій. Спочатку вмиваюся та одягаюся. Потім роблю собі сніданок. До школи ходжу пішки, бо близько. Після школи вчу словацьку, а ввечері читаю.","Я встаю в семь. Сначала умываюсь и одеваюсь. Потом делаю себе завтрак. В школу хожу пешком, потому что близко. После школы учу словацкий, а вечером читаю."],
+[["О котрій встає автор?|Во сколько встаёт автор?","о сьомій|в семь","о шостій|в шесть","о восьмій|в восемь"],["Як автор ходить до школи?|Как автор ходит в школу?","пішки|пешком","їздить автобусом|ездит на автобусе","їздить велосипедом|ездит на велосипеде"],["Чому саме так?|Почему именно так?","бо близько|потому что близко","бо дешево|потому что дёшево","бо любить спорт|потому что любит спорт"]]]
+];
+// слово з тексту: українською|російською
+const W={volám:"звати (я)|зовут (я)",sa:"себе, -ся|себя, -ся",peter:"Петер|Петер",som:"я є; був я|я есть; (прош. время)",študent:"студент|студент",ráno:"вранці|утром",pijem:"п'ю|пью",kávu:"каву|кофе",a:"і, а|и, а",jem:"їм|ем",chlieb:"хліб|хлеб",potom:"потім|потом",idem:"іду|иду",do:"до, в|до, в",školy:"школи|школы",večer:"увечері|вечером",doma:"вдома|дома",čítam:"читаю|читаю",knihu:"книгу|книгу",
+mám:"я маю|у меня есть",malú:"маленьку|маленькую",rodinu:"сім'ю|семью",moja:"моя|моя",mama:"мама|мама",je:"є|есть",učiteľka:"вчителька|учительница",môj:"мій|мой",otec:"батько|отец",lekár:"лікар|врач",jednu:"одну|одну",sestru:"сестру|сестру",volá:"звати (її)|зовут (её)",anna:"Анна|Анна",má:"має|имеет",desať:"десять|десять",rokov:"років|лет",máme:"ми маємо|у нас есть",aj:"також|также",psa:"пса|пса",
+včera:"вчора|вчера",bol:"був|был",v:"в, у|в",obchode:"магазині|магазине",kúpil:"купив|купил",mlieko:"молоко|молоко",jablká:"яблука|яблоки",boli:"були|были",lacné:"дешеві|дешёвые",ale:"але|но",syr:"сир|сыр",drahý:"дорогий|дорогой",platil:"платив|платил",kartou:"карткою|картой",
+zajtra:"завтра|завтра",pôjdem:"піду, поїду|пойду, поеду",mesta:"міста|города",najprv:"спочатку|сначала",na:"на, в|на, в",zastávku:"зупинку|остановку",autobus:"автобус|автобус",príde:"приїде|придёт",o:"о (про час)|в (о времени)",ôsmej:"восьмій|восемь (часов)",meste:"місті|городе",kúpim:"куплю|куплю",lístok:"квиток|билет",vlak:"поїзд|поезд",navštívim:"відвідаю|навещу",kamaráta:"друга|друга",
+dnes:"сьогодні|сегодня",necítim:"не почуваюся|не чувствую (себя)",dobre:"добре|хорошо",bolí:"болить|болит",ma:"мене|меня",hlava:"голова|голова",horúčku:"жар|жар",u:"у (когось)|у (кого-то)",lekára:"лікаря|врача",mi:"мені|мне",predpísal:"виписав|выписал",liek:"ліки|лекарство",teraz:"тепер|теперь",musím:"мушу|должен",ležať:"лежати|лежать"};
+Object.assign(W,{víkend:"вихідні|выходные",minulý:"минулий|прошлый",sme:"ми є; (мин. час)|мы есть; (прош. время)",horách:"горах|горах",cestovali:"їхали, подорожували|ехали, путешествовали",vlakom:"поїздом|поездом",popradu:"Попрада (місто)|Попрада (город)",bolo:"було|было",chladno:"прохолодно|прохладно",neskôr:"пізніше|позже",svietilo:"світило|светило",slnko:"сонце|солнце",išli:"ішли|шли",lesom:"лісом|лесом",k:"до|к",jazeru:"озера|озеру",unavení:"втомлені|уставшие",šťastní:"щасливі|счастливые",
+od:"з, від|с, от",septembra:"вересня|сентября",bývam:"живу|живу",novom:"новому|новом",byte:"квартирі|квартире",byt:"квартира|квартира",druhom:"другому|втором",poschodí:"поверсі|этаже",nemá:"не має|не имеет",výťah:"ліфт|лифт",izbu:"кімнату|комнату",kuchyňu:"кухню|кухню",kúpeľňu:"ванну кімнату|ванную",nájom:"орендна плата|арендная плата",tristo:"триста|триста",eur:"євро|евро",mesačne:"щомісяця|в месяц",moji:"мої|мои",susedia:"сусіди|соседи",sú:"є (вони)|есть (они)",veľmi:"дуже|очень",milí:"милі|милые",
+študentka:"студентка|студентка",potrebujem:"мені потрібно|мне нужно",peniaze:"гроші|деньги",preto:"тому|поэтому",si:"собі; ти є|себе; ты есть",hľadám:"шукаю|ищу",brigádu:"підробіток|подработку",poslala:"надіслала|отправила",životopis:"резюме|резюме",jednej:"однієї|одной",kaviarne:"кав'ярні|кафе",zavolali:"зателефонували|позвонили",pozvali:"запросили|пригласили",pohovor:"співбесіда|собеседование",bude:"буде|будет",piatok:"п'ятницю|пятницу",desiatej:"десятій|десять (часов)",
+cudzineckej:"у справах іноземців|по делам иностранцев",polícii:"поліції|полиции",pred:"перед|перед",budovou:"будівлею|зданием",stál:"стояв|стоял",dlhý:"довгий|длинный",rad:"черга|очередь",čakal:"чекав|ждал",takmer:"майже|почти",dve:"дві|два, две",hodiny:"години|часа",úradníčka:"службовиця|сотрудница",skontrolovala:"перевірила|проверила",moje:"мої|мои",dokumenty:"документи|документы",chýbalo:"бракувало|не хватало",jedno:"одне|одно",potvrdenie:"довідка, підтвердження|справка, подтверждение",musím:"мушу|должен",vrátiť:"повернути(ся)|вернуть(ся)",budúci:"наступний|следующий",týždeň:"тиждень|неделя",
+vstávam:"встаю|встаю",siedmej:"сьомій|семь (часов)",umyjem:"вмиюся|умоюсь",oblečiem:"одягнуся|оденусь",urobím:"зроблю|сделаю",raňajky:"сніданок|завтрак",chodím:"ходжу|хожу",pešo:"пішки|пешком",lebo:"бо|потому что",blízko:"близько|близко",po:"після; по|после; по",škole:"школи|школы",učím:"вчу(ся)|учу(сь)",slovensky:"по-словацьки|по-словацки"});
+const ni=()=>s.nat==="uk"?0:1, loc=x=>x.split("|")[ni()];
+function reading(){
+ const ids=ofLevel(RD,A1_TEXTS);
+ $("nav").style.display="";
+ screen(`<button class="mut" id="back">← Теми</button><h1>Читання</h1><div class="list">${ids.map(i=>{const r=RD[i];return `<button class="card rd" style="text-align:left"><b lang="sk">${r[0]}</b><div class="mut">${gram["read_"+i]!=null?`Найкращий результат: ${gram["read_"+i]} з ${r[3].length}`:"Ще не прочитано"}</div></button>`}).join("")}</div>`);
+ $("back").onclick=()=>go("topics");
+ on(".rd",(el,k)=>read(ids[k]));
+}
+function read(i){
+ $("nav").style.display="none";
+ const [title,text,full]=RD[i];
+ screen(`<button class="mut" id="back">← Читання</button><h1 lang="sk">${title}</h1><div class="card" id="gloss" aria-live="polite"><span class="mut">Натисни на слово, щоб побачити переклад</span></div>
+ <div class="text" lang="sk">${text.replace(/\p{L}+/gu,w=>`<button class="w">${w}</button>`)}</div>
+ <button class="say" id="hear">${svg(SOUND,20)}Прослухати текст</button><button class="say" id="full">Показати весь переклад</button><p id="tr" hidden>${full[ni()]}</p><button class="cta" id="q">Питання до тексту</button>`);
+ $("back").onclick=reading;$("hear").onclick=()=>say(text);
+ $("full").onclick=()=>{$("tr").hidden=!$("tr").hidden;$("full").textContent=$("tr").hidden?"Показати весь переклад":"Сховати переклад"};
+ $("q").onclick=()=>ask(i,0,0);
+ on(".w",b=>{
+  document.querySelector(".w.sel")?.classList.remove("sel");b.classList.add("sel");
+  const g=W[b.textContent.toLowerCase()];
+  $("gloss").innerHTML=`<b lang="sk" style="font-size:20px">${b.textContent}</b> — ${g?loc(g):"переклад відсутній"}`;
+ });
+}
+function ask(i,n,right){
+ const qs=RD[i][3];
+ if(n>=qs.length){gram["read_"+i]=Math.max(gram["read_"+i]||0,right);save();return result(right,qs.length,reading)}
+ const [q,good,...bad]=qs[n], opts=shuffle([good,...bad]);
+ screen(`<button class="mut" id="back">← До тексту</button><div class="card" style="text-align:center;padding:28px 18px;margin-top:12px"><b style="font-size:22px">${loc(q)}</b></div>${opts.map(o=>`<button class="opt">${loc(o)}</button>`).join("")}<div id="after"></div>`,"slide");
+ $("back").onclick=()=>read(i);
+ let done=false;
+ on(".opt",(b,k)=>{
+  if(done)return;done=true;const ok=opts[k]===good;
+  if(!ok)b.classList.add("no");
+  document.querySelectorAll(".opt")[opts.indexOf(good)].classList.add("ok");
+  count();
+  $("after").innerHTML='<button class="cta" id="next">Далі</button>';
+  $("next").onclick=()=>ask(i,n+1,right+(ok?1:0));
+ });
+}
+// говоріння: зразок, запис свого голосу, перевірка, чи телефон розуміє
+let rec=null,recog=null,myUrl="",turn=0;
+function micOff(){
+ turn++;
+ if(rec&&rec.state!=="inactive")rec.stop();
+ if(recog)recog.abort();
+ rec=recog=null;
+ if(myUrl){URL.revokeObjectURL(myUrl);myUrl=""}
+}
+const plain=t=>t.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,"").split(/\s+/).filter(Boolean);
+function speaking(){
+ const words=shuffle(lvWords().concat(mine()).filter(w=>tgt(w))).map(w=>({t:tgt(w),n:nat(w)}));
+ const phrases=s.lang==="sk"?shuffle(A2()?P2:P).map(x=>({t:sk(x).split("/")[0],n:tr(x)})):[];
+ talkAloud(shuffle([...words.slice(0,phrases.length?5:8),...phrases.slice(0,3)]),0,0);
+}
+function talkAloud(list,i,good){
+ micOff();
+ $("nav").style.display="none";
+ if(i>=list.length){
+  screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><h1>${good} з ${list.length}</h1><p class="mut">вийшло, за твоєю оцінкою</p><button class="cta" id="ok">Далі</button></div>`);
+  $("ok").onclick=()=>go("topics");return;
+ }
+ const x=list[i], lang=s.lang==="en"?"en-GB":"sk-SK";
+ screen(`<button class="mut" id="back">✕ Вийти</button><div class="mut" style="margin-top:8px">${i+1} з ${list.length} · скажи вголос</div>
+ <div class="card" style="text-align:center;padding:26px 16px;margin-top:10px"><b id="phrase" lang="${s.lang}" style="font-size:28px">${x.t}</b><div class="mut">${x.n}</div></div>
+ <div class="grid" style="gap:0 10px"><button class="say" id="hear">${svg(SOUND,20)}Зразок</button><button class="say" id="slow">Повільно</button></div>
+ <button class="cta" id="record">Записати себе</button><div id="mine" aria-live="polite"></div>
+ <button class="say" id="check">Чи зрозуміє мене телефон?</button><p id="heard" class="mut" aria-live="polite" style="text-align:center"></p>
+ <div class="grid" style="gap:0 10px;margin-top:8px"><button class="opt" id="again" style="text-align:center">Ще повчу</button><button class="opt" id="yes" style="text-align:center">Вийшло</button></div>`,"slide");
+ $("back").onclick=()=>{micOff();go("topics")};
+ $("hear").onclick=()=>say(x.t);$("slow").onclick=()=>speak([0,0,x.t,x.t],.55);
+ const next=ok=>{count();talkAloud(list,i+1,good+ok)};
+ $("again").onclick=()=>next(0);$("yes").onclick=()=>next(1);
+ $("record").onclick=record;
+ $("check").onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition, out=$("heard");
+  if(!R){out.textContent="Цей браузер не вміє розпізнавати мову. Порівняй свій запис зі зразком.";return}
+  if(rec&&rec.state==="recording"){out.textContent="Спочатку зупини запис.";return}
+  if(recog)recog.abort();
+  const r=recog=new R();r.lang=lang;let got=false;
+  out.textContent="Слухаю…";
+  r.onresult=e=>{
+   got=true;
+   const said=e.results[0][0].transcript, left=plain(said), want=plain(x.t);
+   const hit=want.filter(w=>{const k=left.indexOf(w);if(k<0)return false;left.splice(k,1);return true}).length;
+   out.textContent=`Телефон почув: «${said}». Збіглося слів: ${hit} з ${want.length}.`;
+  };
+  r.onerror=()=>{got=true;out.textContent="Не вдалося розпізнати. Перевір дозвіл на мікрофон та інтернет."};
+  r.onend=()=>{if(!got)out.textContent="Нічого не почув. Спробуй ще раз."};
+  try{r.start()}catch(e){out.textContent="Не вдалося запустити мікрофон."}
+ };
+}
+async function record(){
+ const b=$("record"), out=$("mine"), my=turn;
+ if(rec&&rec.state==="recording"){rec.stop();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){out.innerHTML='<p class="mut">Тут запис недоступний. Відкрий застосунок на своєму сайті в Safari.</p>';return}
+ if(recog)recog.abort();
+ b.disabled=true;
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){b.disabled=false;out.innerHTML='<p class="mut">Немає доступу до мікрофона. Дозволь його й спробуй ще раз.</p>';return}
+ const off=()=>stream.getTracks().forEach(t=>t.stop());
+ if(my!==turn)return off();
+ b.disabled=false;
+ const chunks=[], r=rec=new MediaRecorder(stream);
+ r.ondataavailable=e=>chunks.push(e.data);
+ r.onstop=()=>{
+  off();
+  if(my!==turn)return;
+  if(myUrl)URL.revokeObjectURL(myUrl);
+  myUrl=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));
+  b.textContent="Записати ще раз";
+  out.innerHTML=`<div class="mut" style="margin-top:14px">Твій запис — порівняй зі зразком:</div><audio controls playsinline src="${myUrl}" style="width:100%;margin-top:6px"></audio>`;
+ };
+ r.start();
+ b.textContent="Зупинити запис";
+ setTimeout(()=>{if(r.state==="recording")r.stop()},10000);
+}
+function dictionary(){
+ const list=mine();
+ screen(`<button class="mut" id="back">← Теми</button><h1>Мій словник</h1><div class="card"><label class="mut" for="w1">Слово ${s.lang==="sk"?"словацькою":"англійською"}</label><input id="w1" class="inp" autocomplete="off" autocapitalize="off"><label class="mut" for="w2">Переклад</label><input id="w2" class="inp" autocomplete="off"><button class="cta" id="add">Додати</button></div>
+ ${list.length?'<button class="cta" id="learn">Вчити мої слова</button>':""}
+ <div class="list">${list.map(w=>`<div class="card line"><span><b lang="${s.lang}">${tgt(w)}</b> <span class="mut">${nat(w)}</span></span><button class="del" aria-label="Видалити">✕</button></div>`).join("")}</div>`);
+ $("back").onclick=()=>go("topics");
+ $("add").onclick=()=>{
+  const clean=id=>$(id).value.replace(/[<>&"]/g,"").trim(), a=clean("w1"), b=clean("w2");
+  if(!a||!b)return;
+  own.push([b,b,s.lang==="en"?a:"own:"+a,s.lang==="sk"?a:"",s.lang]);rebuild();save();dictionary();
+ };
+ if($("learn"))$("learn").onclick=()=>start(mine(),"cards");
+ on(".del",(el,i)=>{const w=list[i];own.splice(own.indexOf(w),1);delete srs[key(w)];rebuild();save();dictionary()});
+}
 function review(){
  const d=due();
  screen(`<h1>Повторення</h1><div class="mut">Слова повертаються через 1, 3, 7, 14 і 30 днів</div><div class="card stat" style="margin-top:16px;padding:30px"><b style="font-size:56px;color:var(--gold)">${d.length}</b><span class="mut">пора повторити</span></div>${d.length?'<button class="cta" id="run">Повторити</button>':'<p class="mut" style="text-align:center">Поки нічого. Пройди урок у темах.</p>'}`);
@@ -218,7 +615,7 @@ function me(){
   r.onend=()=>{if(!got)out.textContent="Нічого не розпізнано."};
   try{r.start()}catch(e){out.textContent="Не вдалося запустити мікрофон."}
  };
- on("[data-p]",b=>{s[b.dataset.p]=b.dataset.v;save();go("me")});
+ on("[data-p]",b=>{s[b.dataset.p]=b.dataset.v;rebuild();save();go("me")});
 }
 save();go("home");
 setTimeout(()=>$("splash")?.remove(),1500);
