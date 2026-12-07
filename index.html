@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0d1333">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мої слова">
+<title>Мої слова: SK + EN</title>
+<meta name="claude:search" content="A vocabulary app for learning Slovak and English at beginner level, with Ukrainian or Russian translations. Topics, flip flashcards, quizzes, listening, spaced repetition and progress, in a dark blue mountain style.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{--bg:#0d1333;--card:#1a2354;--soft:#2c376e;--mut:#b4bee3;--gold:#ffb547;--mint:#6fe3c1;--pink:#ff9fb2;--lav:#aab6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#27348a,var(--bg) 70%) fixed,var(--bg);color:#fff;font:600 16px/1.4 Nunito,ui-rounded,-apple-system,system-ui,sans-serif;min-height:100vh}
+main{max-width:460px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom))}
+.enter>*,.enter .grid>*,.enter .list>*{animation:rise .55s cubic-bezier(.2,.9,.3,1.2) both}
+.enter>.grid,.enter>.list{animation:none}
+.enter>:nth-child(2),.enter .grid>:nth-child(2),.enter .list>:nth-child(2){animation-delay:.07s}
+.enter>:nth-child(3),.enter .grid>:nth-child(3),.enter .list>:nth-child(3){animation-delay:.14s}
+.enter>:nth-child(4),.enter .list>:nth-child(4){animation-delay:.21s}
+.enter>:nth-child(5),.enter .list>:nth-child(5){animation-delay:.28s}
+.enter>:nth-child(n+6){animation-delay:.34s}
+.slide>*{animation:side .4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes side{from{opacity:0;transform:translateX(50px)}}
+@keyframes twinkle{50%{opacity:.2}}
+@keyframes glow{50%{transform:scale(1.18);opacity:.6}}
+@keyframes drift{from{transform:translateX(-70px)}to{transform:translateX(390px)}}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+.stars circle{animation:twinkle 2.4s ease-in-out infinite}.stars circle:nth-child(even){animation-delay:1.1s}
+.halo{transform-origin:278px 42px;animation:glow 3.5s ease-in-out infinite}
+.cloud{animation:drift 22s linear infinite}
+#app .opt.ok{animation:pop .4s}#app .opt.no{animation:shake .4s}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:linear-gradient(170deg,#4a5cd6,#0d1333);animation:bye .4s 1.1s forwards;pointer-events:none}
+#splash b{font-size:40px;font-weight:900;animation:rise .7s both}
+h1{font-size:32px;font-weight:900;letter-spacing:-.5px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:active{transform:scale(.97)}
+.card{background:linear-gradient(160deg,#222d66,var(--card));border:1px solid #ffffff14;border-radius:24px;padding:16px;box-shadow:0 12px 28px #0005}
+.cta{position:relative;overflow:hidden;display:block;width:100%;height:56px;border-radius:19px;background:linear-gradient(180deg,#ffc971,var(--gold));color:var(--bg);font-weight:800;font-size:17px;box-shadow:0 5px 0 #b9761a,0 12px 24px #ffb54740;margin-top:14px}
+.hero{background:linear-gradient(180deg,#5266e0,#3243ad);border-radius:30px;overflow:hidden;margin:16px 0;box-shadow:0 18px 36px #0007}
+.hero svg{display:block;width:100%;height:150px}.hero>div{padding:20px 20px 0}.hero p{margin:0;padding:12px 20px 20px;background:#2a3790}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center;padding:14px 6px}.stat b{display:block;font-size:24px}
+.ico{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:var(--bg);margin-bottom:10px;box-shadow:inset 0 -4px 0 #0002}
+.topic{text-align:left;padding:16px}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:432px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#202a62ee;backdrop-filter:blur(14px);border:1px solid #ffffff1a;border-radius:28px;padding:10px 6px;box-shadow:0 12px 30px #0008}
+nav button{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:700;color:#9aa6cf}nav button{padding:6px 0;border-radius:20px;transition:background .25s,color .25s}nav button.on{color:var(--gold);background:#ffffff17}
+.cta::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff80,transparent);animation:shine 3.6s infinite}
+.list{display:grid;gap:14px;margin-top:16px}
+.tile{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border-radius:28px;color:var(--bg);box-shadow:0 14px 28px #0006,inset 0 -5px 0 #0002}
+.tile>svg{position:absolute;right:62px;top:-14px;opacity:.14;transform:rotate(-12deg)}
+.tile .ico{margin:0;background:#fff;flex:none}.tile b{font-size:21px;font-weight:900}
+.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;font-weight:900;font-size:14px}
+.ring span{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center}
+.flip{perspective:900px;display:block;width:100%;height:270px;margin:16px 0}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:#fff;color:var(--bg);box-shadow:0 18px 36px #0007}
+.face b{font-size:32px;line-height:1.2}.back{transform:rotateY(180deg);background:linear-gradient(160deg,#fff,#dfe4ff)}
+.opt{display:block;width:100%;min-height:56px;padding:10px 16px;margin-top:10px;border-radius:18px;background:var(--card);border:2px solid var(--soft);font-weight:700;font-size:17px}
+.opt.ok{border-color:var(--mint);background:#1d5a55}.opt.no{border-color:var(--pink);background:#5a2c4c}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chip{height:46px;border-radius:15px;background:var(--card);font-weight:800}.chip.on{background:var(--gold);color:var(--bg)}
+.say{display:inline-flex;gap:8px;align-items:center;justify-content:center;height:48px;border-radius:16px;background:#4253c9;font-weight:800;width:100%;margin-top:10px}
+.spark{position:fixed;top:-12px;width:9px;height:14px;border-radius:3px;animation:fall 2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><b>Мої слова</b><span class="mut">Ahoj! Hello!</span></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+// слово: українська|російська|англійська|словацька
+const T=[
+["Привітання","#6fe3c1",'<path d="M4 5h16v11H9l-5 4z"/>',["привіт|привет|hello|ahoj","добрий день|добрый день|good afternoon|dobrý deň","доброго ранку|доброе утро|good morning|dobré ráno","добрий вечір|добрый вечер|good evening|dobrý večer","дякую|спасибо|thank you|ďakujem","будь ласка|пожалуйста|please|prosím","так|да|yes|áno","ні|нет|no|nie","до побачення|до свидания|goodbye|dovidenia","вибачте|извините|sorry|prepáčte","Як справи?|Как дела?|How are you?|Ako sa máš?","Мене звати…|Меня зовут…|My name is…|Volám sa…"]],
+["Їжа","#ffb547",'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 5h-2M8 3v3M12 3v3"/>',["вода|вода|water|voda","хліб|хлеб|bread|chlieb","молоко|молоко|milk|mlieko","яблуко|яблоко|apple|jablko","м'ясо|мясо|meat|mäso","сир|сыр|cheese|syr","кава|кофе|coffee|káva","суп|суп|soup|polievka","чай|чай|tea|čaj","яйце|яйцо|egg|vajce","Рахунок, будь ласка|Счёт, пожалуйста|The bill, please|Účet, prosím","Смачного|Приятного аппетита|Enjoy your meal|Dobrú chuť"]],
+["Місто","#aab6ff",'<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',["вокзал|вокзал|station|stanica","квиток|билет|ticket|lístok","лікарня|больница|hospital|nemocnica","вулиця|улица|street|ulica","автобус|автобус|bus|autobus","аптека|аптека|pharmacy|lekáreň","поїзд|поезд|train|vlak","зупинка|остановка|bus stop|zastávka","ліворуч|налево|to the left|doľava","праворуч|направо|to the right|doprava","Де вокзал?|Где вокзал?|Where is the station?|Kde je stanica?"]],
+["Магазин","#ff9fb2",'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',["магазин|магазин|shop|obchod","гроші|деньги|money|peniaze","ціна|цена|price|cena","дорогий|дорогой|expensive|drahý","дешевий|дешёвый|cheap|lacný","каса|касса|checkout|pokladňa","пакет|пакет|bag|taška","картка|карта|card|karta","Скільки це коштує?|Сколько это стоит?|How much is it?|Koľko to stojí?","Я хотів би…|Я хотел бы…|I would like…|Chcel by som…"]],
+["Дім","#7fd4ff",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',["дім|дом|house|dom","квартира|квартира|flat|byt","кімната|комната|room|izba","кухня|кухня|kitchen|kuchyňa","вікно|окно|window|okno","двері|дверь|door|dvere","стіл|стол|table|stôl","стілець|стул|chair|stolička","ліжко|кровать|bed|posteľ","ключ|ключ|key|kľúč"]]
+].map(([name,color,icon,w])=>({name,color,icon,words:w.map(x=>x.split("|"))}));
+const ALL=T.flatMap(t=>t.words), GAP=[1,3,7,14,30];
+const $=id=>document.getElementById(id);
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+let D={};
+try{D=JSON.parse(localStorage.getItem("words")||"{}")||{}}catch(e){}
+const s={lang:D.s?.lang||"sk",nat:D.s?.nat||"uk"}, srs=D.srs||{}, days=D.days||{};
+// помилки з першої версії переносимо в повторення
+for(const k in D.hard||{}) srs[k]=srs[k]||{n:0,due:today(),e:1};
+const save=()=>{try{localStorage.setItem("words",JSON.stringify({s,srs,days}))}catch(e){}};
+const nat=w=>w[s.nat==="uk"?0:1], tgt=w=>w[s.lang==="en"?2:3], key=w=>s.lang+":"+w[2];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const learned=ws=>ws.filter(w=>srs[key(w)]?.n>0).length, pct=ws=>Math.round(learned(ws)/ws.length*100);
+const due=()=>ALL.filter(w=>srs[key(w)]&&srs[key(w)].due<=today());
+const streak=()=>{let d=today(),n=0;if(!days[d])d--;while(days[d]){n++;d--}return n};
+const svg=(p,z=24)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SOUND='<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>';
+const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c}"></i></div>`;
+function speak(w,rate){
+ if(!window.speechSynthesis)return;
+ const u=new SpeechSynthesisUtterance(tgt(w));u.lang=s.lang==="en"?"en-GB":"sk-SK";u.rate=rate||.85;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function answer(w,ok){
+ const k=key(w),r=srs[k]||{n:0,due:today(),e:0};
+ if(!ok){r.n=0;r.due=today();r.e++}
+ else if(r.n===0||r.due<=today()){r.n=Math.min(r.n+1,5);r.due=today()+GAP[r.n-1]}
+ srs[k]=r;days[today()]=(days[today()]||0)+1;save();
+}
+let tab="home",lesson=null;
+function screen(html,fx="enter"){const a=$("app");a.className="";a.innerHTML=html;a.offsetWidth;a.className=fx;scrollTo(0,0)}
+const ring=(v,c,track,inner)=>`<div class="ring" style="background:conic-gradient(${c} ${v*3.6}deg,${track} 0)"><span style="background:${inner}">${v}%</span></div>`;
+function on(sel,fn){document.querySelectorAll(sel).forEach((el,i)=>el.onclick=()=>fn(el,i))}
+function go(t){
+ tab=t;lesson=null;
+ $("nav").hidden=false;$("nav").style.display="";
+ $("nav").innerHTML=[["home","Головна",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["topics","Теми",'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],["review","Повтор",'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'],["me","Профіль",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']].map(([id,l,i])=>`<button data-t="${id}" class="${id===t?"on":""}">${svg(i,22)}${l}</button>`).join("");
+ on("nav button",b=>go(b.dataset.t));
+ ({home,topics,review,me})[t]();
+}
+function home(){
+ const next=T.find(t=>pct(t.words)<100)||T[0], done=days[today()]||0;
+ screen(`<div class="mut">${s.lang==="sk"?"Словацька":"Англійська"} · A1</div><h1>${s.lang==="sk"?"Ahoj!":"Hello!"}</h1>
+ <div class="hero"><div><div class="mut" style="color:#e4e8ff">Наступна тема</div><b style="font-size:26px">${next.name}</b></div>
+ <svg viewBox="0 0 350 150" preserveAspectRatio="none" aria-hidden="true"><circle class="halo" cx="278" cy="42" r="40" fill="#ffb54740"/><circle cx="278" cy="42" r="23" fill="#ffc15e"/><g class="stars" fill="#fff"><circle cx="40" cy="22" r="2"/><circle cx="108" cy="40" r="1.5"/><circle cx="222" cy="16" r="1.5"/><circle cx="328" cy="78" r="1.5"/></g><g class="cloud" fill="#ffffff55"><ellipse cx="30" cy="62" rx="30" ry="9"/><ellipse cx="42" cy="55" rx="17" ry="11"/></g><path d="M0 150L80 52L132 108L190 32L262 120L302 82L350 130V150Z" fill="#7d8cf5"/><path d="M174 52L190 32L208 54L197 49L189 60L182 49ZM66 69L80 52L96 69L85 66L78 74Z" fill="#fff"/><path d="M0 150L62 100L124 142L222 86L292 138L350 108V150Z" fill="#2a3790"/></svg>
+ <p><button class="cta" id="start" style="margin:0">Почати урок</button></p></div>
+ <div class="grid three"><div class="card stat"><b style="color:var(--gold)">${streak()}</b><span class="mut">днів поспіль</span></div><div class="card stat"><b style="color:var(--mint)">${learned(ALL)}</b><span class="mut">слів і фраз</span></div><div class="card stat"><b style="color:var(--lav)">${pct(ALL)}%</b><span class="mut">курсу</span></div></div>
+ <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:16px">${ring(Math.min(100,Math.round(done/30*100)),"var(--mint)","var(--soft)","var(--card)")}<div><b>Ціль на сьогодні</b><div class="mut">${Math.min(done,30)} з 30 відповідей</div></div></div>
+ ${due().length?`<button class="cta" id="rev">Повторити: ${due().length}</button>`:""}`);
+ $("start").onclick=()=>topic(next);
+ if($("rev"))$("rev").onclick=()=>start(due(),"quiz");
+}
+function topics(){
+ screen(`<h1>Теми</h1><div class="mut">Рівень A1</div><div class="list">${T.map(t=>`<button class="tile topic" style="background:radial-gradient(circle at 15% 0,#ffffff80,#ffffff00 60%),${t.color}">${svg(t.icon,110)}<div class="ico">${svg(t.icon,28)}</div><div style="flex:1"><b>${t.name}</b><div>${learned(t.words)} з ${t.words.length}</div></div>${ring(pct(t.words),"#0d1333","#0d133330","#ffffffee")}</button>`).join("")}</div>`);
+ on(".topic",(el,i)=>topic(T[i]));
+}
+function topic(t){
+ screen(`<button class="mut" id="back">← Теми</button><div class="card" style="margin-top:14px"><div class="ico" style="background:${t.color}">${svg(t.icon,28)}</div><h1>${t.name}</h1><div class="mut">${t.words.length} слів і фраз</div>${bar(pct(t.words),t.color)}</div>
+ <button class="cta" data-m="cards">1. Вчити картки</button><button class="cta" data-m="quiz">2. Тест</button><button class="cta" data-m="listen">3. На слух</button>`);
+ $("back").onclick=()=>go("topics");
+ on("[data-m]",b=>start(t.words,b.dataset.m));
+}
+function start(words,mode){
+ // спочатку ті, що пора повторити, і нові
+ const rank=w=>{const r=srs[key(w)];return !r?1:r.due<=today()?0:2};
+ lesson={list:shuffle(words).sort((a,b)=>rank(a)-rank(b)).slice(0,10),i:0,right:0,mode};
+ $("nav").style.display="none";step();
+}
+function step(){
+ const L=lesson;if(L.i>=L.list.length)return finish();
+ const w=L.list[L.i];
+ const top=`<div class="row" style="align-items:center"><button class="mut" id="quit" style="flex:0 0 auto">✕ Вийти</button><div class="mut" style="text-align:right">${L.i+1} з ${L.list.length}</div></div>${bar(L.i/L.list.length*100,"var(--gold)")}`;
+ const next=ok=>{answer(w,ok);if(ok)L.right++;L.i++;step()};
+ if(L.mode==="cards"){
+  screen(`${top}<button class="flip" id="flip"><div class="inner"><div class="face"><span style="color:#5a648c">Як це сказати?</span><b>${nat(w)}</b><span style="color:#5a648c;margin-top:12px">Торкнись, щоб перевернути</span></div><div class="face back"><b lang="${s.lang}">${tgt(w)}</b><span style="color:#5a648c">${nat(w)}</span></div></div></button>
+  <div class="row"><button class="say" id="say">${svg(SOUND,20)}Прослухати</button><button class="say" id="slow">Повільно</button></div>
+  <div class="row"><button class="cta" id="again" style="background:var(--pink);box-shadow:0 5px 0 #b95a70">Ще раз</button><button class="cta" id="know" style="background:var(--mint);box-shadow:0 5px 0 #2f9c80">Знаю</button></div>`,"slide");
+  $("flip").onclick=()=>$("flip").classList.toggle("on");
+  $("say").onclick=()=>speak(w);$("slow").onclick=()=>speak(w,.55);
+  $("again").onclick=()=>next(false);$("know").onclick=()=>next(true);
+ }else{
+  const listen=L.mode==="listen";
+  const opts=shuffle([w,...shuffle(ALL.filter(x=>nat(x)!==nat(w))).slice(0,3)]);
+  screen(`${top}<div class="card" style="text-align:center;padding:30px 18px;margin-top:10px"><div class="mut">${listen?"Що ти чуєш?":"Обери переклад"}</div>${listen?"":`<b lang="${s.lang}" style="font-size:30px">${tgt(w)}</b>`}<button class="say" id="say">${svg(SOUND,20)}Прослухати</button></div>
+  ${opts.map(x=>`<button class="opt">${nat(x)}</button>`).join("")}<div id="after"></div>`,"slide");
+  $("say").onclick=()=>speak(w);
+  let done=false;
+  on(".opt",(b,i)=>{
+   if(done)return;done=true;
+   const ok=opts[i]===w;
+   if(!ok)b.classList.add("no");
+   document.querySelectorAll(".opt")[opts.indexOf(w)].classList.add("ok");
+   $("after").innerHTML=`<p style="text-align:center;font-weight:800">${ok?"Правильно!":"Запам'ятай:"} <span lang="${s.lang}">${tgt(w)}</span> = ${nat(w)}</p><button class="cta" id="next">Далі</button>`;
+   $("next").onclick=()=>next(ok);
+   $("next").scrollIntoView({block:"nearest"});
+  });
+ }
+ $("quit").onclick=()=>go(tab);
+}
+function finish(){
+ const L=lesson,all=L.list.length;
+ screen(`<div class="card" style="text-align:center;margin-top:60px;padding:34px 20px"><div class="ico" style="background:var(--gold);margin:0 auto 14px;width:84px;height:84px;border-radius:50%">${svg('<path d="M5 13l4 4L19 7"/>',44)}</div><h1>Урок пройдено</h1><p class="mut">${L.mode==="cards"?"Відмічено «Знаю»":"Правильних відповідей"}: ${L.right} з ${all}</p><button class="cta" id="ok">Чудово</button></div>`);
+ $("ok").onclick=()=>go(tab);
+ if(L.right>=all*.8)for(let i=0;i<40;i++){const p=document.createElement("i");p.className="spark";p.style.cssText=`left:${Math.random()*100}vw;background:${["#ffb547","#6fe3c1","#ff9fb2","#aab6ff"][i%4]};animation-delay:${Math.random()*.6}s`;document.body.append(p);setTimeout(()=>p.remove(),2800)}
+}
+function review(){
+ const d=due();
+ screen(`<h1>Повторення</h1><div class="mut">Слова повертаються через 1, 3, 7, 14 і 30 днів</div><div class="card stat" style="margin-top:16px;padding:30px"><b style="font-size:56px;color:var(--gold)">${d.length}</b><span class="mut">пора повторити</span></div>${d.length?'<button class="cta" id="run">Повторити</button>':'<p class="mut" style="text-align:center">Поки нічого. Пройди урок у темах.</p>'}`);
+ if($("run"))$("run").onclick=()=>start(d,"quiz");
+}
+function me(){
+ const week=[6,5,4,3,2,1,0].map(i=>today()-i), max=Math.max(1,...week.map(d=>days[d]||0));
+ const hard=ALL.filter(w=>srs[key(w)]?.e).sort((a,b)=>srs[key(b)].e-srs[key(a)].e).slice(0,5);
+ const chips=(p,list)=>`<div class="row">${list.map(([v,l])=>`<button class="chip ${s[p]===v?"on":""}" data-p="${p}" data-v="${v}">${l}</button>`).join("")}</div>`;
+ screen(`<h1>Профіль</h1><h2>Вчу</h2>${chips("lang",[["sk","Словацьку"],["en","Англійську"]])}<h2>Переклад</h2>${chips("nat",[["uk","Українською"],["ru","По-русски"]])}
+ <h2>Перевірка мікрофона</h2><div class="card">Скажи: <b lang="${s.lang}">${s.lang==="sk"?"Dobrý deň, ako sa máte?":"Good afternoon, how are you?"}</b><button class="cta" id="mic">Говорити</button><p id="heard" class="mut" aria-live="polite"></p></div>
+ <h2>Тиждень</h2><div class="card" style="display:flex;align-items:flex-end;gap:8px;height:140px">${week.map(d=>`<div style="flex:1;text-align:center" class="mut"><div style="height:${(days[d]||0)/max*80+4}px;background:var(--gold);border-radius:8px;margin-bottom:6px"></div>${["Нд","Пн","Вт","Ср","Чт","Пт","Сб"][(d+4)%7]}</div>`).join("")}</div>
+ <h2>Часті помилки</h2><div class="card">${hard.length?hard.map(w=>`<div>${tgt(w)} <span class="mut">${nat(w)}</span></div>`).join(""):'<span class="mut">Ще немає</span>'}</div>`);
+ $("mic").onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition, out=$("heard");
+  if(!R){out.textContent="Цей браузер не підтримує розпізнавання мови.";return}
+  const r=new R();r.lang=s.lang==="en"?"en-GB":"sk-SK";let got=false;
+  out.textContent="Слухаю…";
+  r.onresult=e=>{got=true;out.textContent="Телефон почув: "+e.results[0][0].transcript};
+  r.onerror=e=>{got=true;out.textContent="Помилка: "+e.error};
+  r.onend=()=>{if(!got)out.textContent="Нічого не розпізнано."};
+  try{r.start()}catch(e){out.textContent="Не вдалося запустити мікрофон."}
+ };
+ on("[data-p]",b=>{s[b.dataset.p]=b.dataset.v;save();go("me")});
+}
+save();go("home");
+setTimeout(()=>$("splash")?.remove(),1500);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
