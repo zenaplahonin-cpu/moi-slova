@@ -1,4 +1,4 @@
-const C="slova-14";
+const C="slova-16";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","manifest.webmanifest","icon-180.png"])));self.skipWaiting()});
 // спочатку мережа, без інтернету - збережена копія
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith(self.location.origin))return;
