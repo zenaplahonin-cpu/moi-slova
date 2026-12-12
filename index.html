@@ -54,7 +54,7 @@ button:active{transform:scale(.97)}
 .ico{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:var(--bg);margin-bottom:10px;box-shadow:inset 0 -4px 0 #0002}
 .topic{text-align:left;padding:16px}
 .bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
-nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:432px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#202a62ee;backdrop-filter:blur(14px);border:1px solid #ffffff1a;border-radius:28px;padding:10px 6px;box-shadow:0 12px 30px #0008}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:432px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);background:#202a62ee;backdrop-filter:blur(14px);border:1px solid #ffffff1a;border-radius:28px;padding:10px 6px;box-shadow:0 12px 30px #0008}
 nav button{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:700;color:#9aa6cf}nav button{padding:6px 0;border-radius:20px;transition:background .25s,color .25s}nav button.on{color:var(--gold);background:#ffffff17}
 .cta::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff80,transparent);animation:shine 3.6s infinite}
 .list{display:grid;gap:14px;margin-top:16px}
@@ -87,6 +87,9 @@ nav button{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:
 .toast{position:fixed;z-index:8;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));max-width:428px;margin:auto;padding:14px 16px;border-radius:18px;background:#fff;color:var(--bg);font-weight:800;box-shadow:0 12px 30px #0008;text-align:center}
 .text{margin:14px 0;padding:18px;border-radius:24px;background:#fff;color:var(--bg);font-size:22px;line-height:2}.w{font-weight:800;border-radius:8px;padding:0 2px}.w.sel{background:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.bd{display:grid;justify-items:center;align-content:start;gap:4px;min-height:86px;padding:10px 4px;border-radius:18px;background:var(--card);font-size:11px;font-weight:700;text-align:center;color:var(--mut)}.bd i{font-style:normal;font-size:28px}.bd.off{opacity:.35;filter:grayscale(1)}
+.city{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px}.city .em{flex:0 0 56px;font-size:32px;height:56px;display:grid;place-items:center;border-radius:18px;background:var(--soft)}.city.lock{opacity:.45}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.pt{min-height:70px;padding:6px;border-radius:16px;background:var(--card);border:2px solid var(--soft);font-weight:800;font-size:16px}.pt.sel{border-color:var(--gold)}.pt.ok{border-color:var(--mint);background:#1d5a55;opacity:.55}.pt.no{border-color:var(--pink);background:#5a2c4c}
 </style>
 </head>
 <body>
@@ -155,7 +158,9 @@ const s={lang:D.s?.lang||"sk",nat:D.s?.nat||"uk",level:["A2","B1","B2","C1"].inc
 // помилки з першої версії переносимо в повторення
 for(const k in D.hard||{}) srs[k]=srs[k]||{n:0,due:today(),e:1};
 const own=D.own||[], gram=D.gram||{};
-const save=()=>{try{localStorage.setItem("words",JSON.stringify({s,srs,days,own,gram}))}catch(e){}};
+const cleanGame=g=>{const n=v=>Math.max(0,Math.min(1e9,Number(v)||0)),o=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{},m=x=>{const r={};for(const k in o(x))if(/^[\w-]{1,40}$/.test(k))r[k]=n(x[k]);return r};g=o(g);return{xp:n(g.xp),init:n(g.init)?1:0,badges:m(g.badges),qd:Number.isFinite(+g.qd)?+g.qd:-1,qc:m(g.qc),qdone:m(g.qdone),qtot:n(g.qtot),adv:m(g.adv),best:m(g.best)}};
+const game=cleanGame(D.game);
+const save=()=>{try{localStorage.setItem("words",JSON.stringify({s,srs,days,own,gram,game}))}catch(e){}};
 const mine=()=>own.filter(w=>w[4]===s.lang), rebuild=()=>{ALL=BASE.concat(mine())};
 rebuild();
 const LEVELS=["A1","A2","B1","B2","C1"], li=()=>LEVELS.indexOf(s.level), LV=()=>[T,T2,T3,T4,T5][li()], lvWords=()=>LV().flatMap(t=>t.words), LESSON_START=[0,9,19,27,33,38,39,41,41,41,41], DIALOG_START=[0,4,10,15,18,21,27,33,36,39,41], TEXT_START=[0,5,10,14,17,19,24,31,35,38,41], ofLevel=(list,start)=>list.map((_,i)=>i).filter(i=>(i>=start[li()]&&i<start[li()+1])||(i>=start[5+li()]&&i<start[6+li()]));
@@ -183,10 +188,11 @@ function speak(w,rate){
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 function answer(w,ok){
- const k=key(w),r=srs[k]||{n:0,due:today(),e:0};
+ const k=key(w),r=srs[k]||{n:0,due:today(),e:0},was=r.n;
  if(!ok){r.n=0;r.due=today();r.e++}
  else if(r.n===0||r.due<=today()){r.n=Math.min(r.n+1,5);r.due=today()+GAP[r.n-1]}
  srs[k]=r;days[today()]=(days[today()]||0)+1;save();
+ tick("ans");if(ok){gain(r.n>was?5:1);if(was===0&&r.n===1)tick("newW")}
 }
 let tab="home",lesson=null;
 function screen(html,fx="enter"){const a=$("app");a.className="";a.innerHTML=html;a.offsetWidth;a.className=fx;scrollTo(0,0)}
@@ -195,9 +201,9 @@ function on(sel,fn){document.querySelectorAll(sel).forEach((el,i)=>el.onclick=()
 function go(t){
  tab=t;lesson=null;fromUnit=null;
  $("nav").hidden=false;$("nav").style.display="";
- $("nav").innerHTML=[["home","Головна",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["topics","Теми",'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],["review","Повтор",'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'],["me","Профіль",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']].map(([id,l,i])=>`<button data-t="${id}" class="${id===t?"on":""}">${svg(i,22)}${l}</button>`).join("");
+ $("nav").innerHTML=[["home","Головна",'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["topics","Теми",'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],["review","Повтор",'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'],["game","Гра",'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.5 12h.01M18 14h.01"/>'],["me","Профіль",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>']].map(([id,l,i])=>`<button data-t="${id}" class="${id===t?"on":""}">${svg(i,22)}${l}</button>`).join("");
  on("nav button",b=>go(b.dataset.t));
- ({home,topics,review,me})[t]();
+ ({home,topics,review,me,game:gameTab})[t]();
 }
 function home(){
  const nu=nextUnit(), next=units()[nu].t, done=days[today()]||0;
@@ -207,8 +213,10 @@ function home(){
  <p><button class="cta" id="start" style="margin:0">Продовжити курс</button></p></div>
  <div class="grid three"><div class="card stat"><b style="color:var(--gold)">${streak()}</b><span class="mut">днів поспіль</span></div><div class="card stat"><b style="color:var(--mint)">${learned(ALL)}</b><span class="mut">слів і фраз</span></div><div class="card stat"><b style="color:var(--lav)">${pct(lvWords())}%</b><span class="mut">рівня ${s.level}</span></div></div>
  <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:16px">${ring(Math.min(100,Math.round(done/30*100)),"var(--mint)","var(--soft)","var(--card)")}<div><b>Ціль на сьогодні</b><div class="mut">${Math.min(done,30)} з 30 відповідей</div></div></div>
+ ${xpCard()}
  ${due().length?`<button class="cta" id="rev">Повторити: ${due().length}</button>`:""}`);
  $("start").onclick=()=>unit(nu);
+ $("qg").onclick=()=>go("game");
  if($("rev"))$("rev").onclick=()=>start(due(),"quiz");
 }
 function topics(){
@@ -413,7 +421,7 @@ const P3=["Podľa mňa je to dobrý nápad.|На мою думку, це гар�
 const P4=["Rád by som sa porozprával o svojom plate./O svojom plate by som sa rád porozprával.|Я хотів би поговорити про свою зарплату.|Я хотел бы поговорить о своей зарплате.","Povedal mi, že príde neskôr.|Він сказав мені, що прийде пізніше.|Он сказал мне, что придёт позже.","Napriek dažďu sme išli na prechádzku.|Попри дощ ми пішли на прогулянку.|Несмотря на дождь мы пошли на прогулку.","Zmluva bude podpísaná zajtra./Zmluva bude zajtra podpísaná./Zajtra bude zmluva podpísaná.|Договір буде підписаний завтра.|Договор будет подписан завтра.","Vždy si treba overiť zdroj informácií./Zdroj informácií si treba vždy overiť.|Завжди треба перевіряти джерело інформації.|Всегда нужно проверять источник информации.","Podľa mňa to nedáva zmysel./To podľa mňa nedáva zmysel.|На мою думку, це не має сенсу.|По-моему, это не имеет смысла.","Musíme to brať do úvahy./Musíme brať to do úvahy.|Ми мусимо це враховувати.|Мы должны это учитывать.","Vďaka tvojej pomoci som to zvládol.|Завдяки твоїй допомозі я впорався.|Благодаря твоей помощи я справился."];
 const P5=["Dovoľujem si Vás požiadať o stretnutie.|Дозволю собі попросити Вас про зустріч.|Позволю себе попросить Вас о встрече.","Čím viac čítam, tým lepšie rozumiem.|Чим більше я читаю, тим краще розумію.|Чем больше я читаю, тем лучше понимаю.","Vzhľadom na to, že je neskoro, skončíme.|З огляду на те, що вже пізно, ми закінчимо.|Ввиду того, что уже поздно, мы закончим.","Keby som to bol vedel, bol by som prišiel.|Якби я це знав, я б прийшов.|Если бы я это знал, я бы пришёл.","Z výsledkov vyplýva, že hypotéza je správna.|З результатів випливає, що гіпотеза правильна.|Из результатов следует, что гипотеза верна.","Pokiaľ ide o mňa, s návrhom súhlasím./Pokiaľ ide o mňa, súhlasím s návrhom.|Що стосується мене, я згоден із пропозицією.|Что касается меня, я согласен с предложением.","V prílohe Vám posielam svoj životopis./V prílohe Vám svoj životopis posielam.|У додатку надсилаю Вам своє резюме.|В приложении отправляю Вам своё резюме.","Všetko závisí od toho, ako sa rozhodnete.|Усе залежить від того, як ви вирішите.|Всё зависит от того, как вы решите."];
 const tr=x=>x.split("|")[s.nat==="uk"?1:2], sk=x=>x.split("|")[0];
-const count=()=>{days[today()]=(days[today()]||0)+1;save()};
+const count=()=>{days[today()]=(days[today()]||0)+1;save();tick("ans");gain(2)};
 const say=t=>speak([0,0,t,t]);
 function result(right,total,back){
  screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><h1>${right} з ${total}</h1><p class="mut">правильних відповідей</p><button class="cta" id="ok">Далі</button></div>`);
@@ -430,7 +438,7 @@ function dialogs(){
 function talk(i,n,right,log){
  $("nav").style.display="none";
  const lines=DL[i][1];
- if(n>=lines.length){gram["dlg_"+i]=1;save();return result(right,lines.length,dialogs)}
+ if(n>=lines.length){if(gram["dlg_"+i]===undefined)gain(30);gram["dlg_"+i]=1;save();tick("dlg");return result(right,lines.length,dialogs)}
  const [them,good,...bad]=lines[n], opts=shuffle([sk(good),...bad]);
  screen(`<button class="mut" id="back">✕ Вийти</button><h1>${DL[i][0]}</h1>${log}<div class="bubble"><b lang="sk">${sk(them)}</b><div>${tr(them)}</div><button class="hear" id="hear">${svg(SOUND,18)}Прослухати</button></div><div class="mut" style="margin-top:16px">Твоя відповідь:</div>${opts.map(o=>`<button class="opt" lang="sk">${o}</button>`).join("")}<div id="after"></div>`,"slide");
  $("back").onclick=dialogs;$("hear").onclick=()=>say(sk(them));
@@ -463,7 +471,7 @@ function build(list,n,right){
   on("#line .token",move(picked,pool));on("#bank .token",move(pool,picked));
   $("after").innerHTML=pool.length?"":'<button class="cta" id="check">Перевірити</button>';
   if($("check"))$("check").onclick=()=>{
-   done=true;count();
+   done=true;count();tick("build");
    const mineText=picked.map(t=>t.w).join(" "), ok=answers.some(a=>a.replace(/[.?!,]/g,"").toLowerCase()===mineText.toLowerCase());
    $("after").innerHTML=`<p style="text-align:center;font-weight:800;color:${ok?"var(--mint)":"var(--pink)"}">${ok?"Правильно!":"Правильно так:"} <span lang="sk">${answers[0]}</span></p><button class="hear" id="hear" style="margin:auto">${svg(SOUND,18)}Прослухати</button><button class="cta" id="next">Далі</button>`;
    $("hear").onclick=()=>say(answers[0]);
@@ -645,7 +653,7 @@ function read(i){
 }
 function ask(i,n,right){
  const qs=RD[i][3];
- if(n>=qs.length){gram["read_"+i]=Math.max(gram["read_"+i]||0,right);save();return result(right,qs.length,reading)}
+ if(n>=qs.length){if(gram["read_"+i]===undefined)gain(30);gram["read_"+i]=Math.max(gram["read_"+i]||0,right);save();tick("read");return result(right,qs.length,reading)}
  const [q,good,...bad]=qs[n], opts=shuffle([good,...bad]);
  screen(`<button class="mut" id="back">← До тексту</button><div class="card" style="text-align:center;padding:28px 18px;margin-top:12px"><b style="font-size:22px">${loc(q)}</b></div>${opts.map(o=>`<button class="opt">${loc(o)}</button>`).join("")}<div id="after"></div>`,"slide");
  $("back").onclick=()=>read(i);
@@ -690,7 +698,7 @@ function talkAloud(list,i,good){
  <div class="grid" style="gap:0 10px;margin-top:8px"><button class="opt" id="again" style="text-align:center">Ще повчу</button><button class="opt" id="yes" style="text-align:center">Вийшло</button></div>`,"slide");
  $("back").onclick=()=>{micOff();leave()};
  $("hear").onclick=()=>say(x.t);$("slow").onclick=()=>speak([0,0,x.t,x.t],.55);
- const next=ok=>{count();talkAloud(list,i+1,good+ok)};
+ const next=ok=>{count();tick("speak");talkAloud(list,i+1,good+ok)};
  $("again").onclick=()=>next(0);$("yes").onclick=()=>next(1);
  $("record").onclick=record;
  $("check").onclick=()=>{
@@ -758,7 +766,7 @@ function dictate(list,i,right){
  on(".key",b=>{inp.setRangeText(b.textContent,inp.selectionStart,inp.selectionEnd,"end");inp.focus()});
  const bare=t=>plain(t).join(" "), noMarks=t=>bare(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const check=()=>{
-  if(inp.disabled||!inp.value.trim())return;inp.disabled=true;count();
+  if(inp.disabled||!inp.value.trim())return;inp.disabled=true;count();tick("dict");
   const ok=bare(inp.value)===bare(x.t), near=!ok&&noMarks(inp.value)===noMarks(x.t);
   $("after").innerHTML=`<p style="text-align:center;font-weight:800;color:${ok?"var(--mint)":"var(--pink)"}">${ok?"Правильно!":near?"Майже! Перевір значки над буквами:":"Правильно так:"} <span lang="${s.lang}">${x.t}</span></p><p class="mut" style="text-align:center">${x.n}</p><button class="cta" id="next">Далі</button>`;
   $("next").onclick=()=>dictate(list,i+1,right+(ok?1:0));
@@ -766,7 +774,7 @@ function dictate(list,i,right){
  $("check").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter")check()};
 }
 // резервна копія прогресу
-const backupText=()=>JSON.stringify({app:"moi-slova",s,srs,days,own,gram});
+const backupText=()=>JSON.stringify({app:"moi-slova",s,srs,days,own,gram,game});
 async function saveBackup(){
  const name="moi-slova-"+new Date().toISOString().slice(0,10)+".json";
  const file=new File([backupText()],name,{type:"application/json"});
@@ -782,7 +790,7 @@ function readBackup(text){
  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  if(!obj(d)||d.app!=="moi-slova"||!obj(d.srs)||!obj(d.days)||!obj(d.gram)||!Array.isArray(d.own))throw new Error("not a backup");
  const clean=v=>String(v).replace(/[<>"]/g,"");
- return {s:{lang:d.s?.lang==="en"?"en":"sk",nat:d.s?.nat==="ru"?"ru":"uk",level:String(d.s?.level||"A1")},srs:d.srs,days:d.days,gram:d.gram,own:d.own.filter(Array.isArray).map(w=>w.map(clean))};
+ return {s:{lang:d.s?.lang==="en"?"en":"sk",nat:d.s?.nat==="ru"?"ru":"uk",level:String(d.s?.level||"A1")},srs:d.srs,days:d.days,gram:d.gram,own:d.own.filter(Array.isArray).map(w=>w.map(clean)),game:cleanGame(d.game)};
 }
 // курс: уроки по порядку
 const B1_COURSE=[[0,19,33,12],[1,20,12,31],[2,21,10,13],[3,22,11,32],[4,23,13,33],[5,24,34,11],[6,25,35,34],[7,26,14,10]],
@@ -838,8 +846,10 @@ function unitTest(i){
  });
  if(u.g!==undefined)G[u.g][2].forEach(([q,good,...bad])=>qs.push({title:"Встав слово",q,good,opts:shuffle([good,...bad])}));
  question(shuffle(qs),0,0,(score,right,total)=>{
-  gram[unitKey(i)]=Math.max(gram[unitKey(i)]||0,score);save();
+  const was=gram[unitKey(i)]||0;
+  gram[unitKey(i)]=Math.max(was,score);save();
   const ok=score>=80;
+  if(ok){if(was<80){gain(60);notice("Урок пройдено: +60 XP")}tick("unit")}
   screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><h1>${score}%</h1><p style="font-weight:800;color:${ok?"var(--mint)":"var(--pink)"}">${ok?"Урок пройдено!":"Поки не пройдено, треба 80%"}</p><p class="mut">${right} з ${total} правильно</p><button class="cta" id="ok">Далі</button></div>`);
   $("ok").onclick=()=>ok?course():unit(i);
  });
@@ -893,6 +903,180 @@ function me(){
   $("yes").onclick=()=>{try{localStorage.setItem("words",JSON.stringify(d));location.reload()}catch(err){out.innerHTML='<p class="mut">Не вдалося записати. Перевір, чи не ввімкнений приватний режим.</p>'}};
  };
 }
+
+// ===== гра: XP, квести, значки, мандрівка, міні-ігри =====
+const ADV=[{"n": "Bratislava", "e": "🏰", "b": "Столиця Словаччини на березі Дунаю. Над містом височіє Братиславський град.|Столица Словакии на берегу Дуная. Над городом возвышается Братиславский град.", "sc": "Ти щойно приїхав. Треба купити квиток далі, випити кави, знайти замок і заселитися в готель.|Ты только что приехал. Нужно купить билет дальше, выпить кофе, найти замок и заселиться в отель.", "so": "магніт із замком|магнит с замком", "q": [["Dobrý deň, kam chcete cestovať?|Добрий день, куди ви хочете їхати?|Добрый день, куда вы хотите ехать?", "Jeden lístok do Trnavy, prosím.|Один квиток до Трнави, будь ласка.|Один билет до Трнавы, пожалуйста.", "Mám sa dobre, ďakujem.", "Chcem si kúpiť jablko.", "Volám sa Peter."], ["Čo si dáte?|Що вам подати?|Что вам подать?", "Dám si kávu a koláč, prosím.|Мені каву й пиріг, будь ласка.|Мне кофе и пирог, пожалуйста.", "Dám si dve poschodia.", "Bývam blízko stanice.", "Ďakujem, mám sestru."], ["Prepáčte, hľadáte niečo?|Перепрошую, ви щось шукаєте?|Извините, вы что-то ищете?", "Áno, ako sa dostanem k hradu?|Так, як мені дійти до замку?|Да, как мне добраться до замка?", "Áno, mám rád polievku.", "Nie, volám sa Anna.", "Áno, o piatej hodine."], ["Choďte rovno a pri semafore doľava.|Ідіть прямо, а біля світлофора ліворуч.|Идите прямо, а у светофора налево.", "Ďakujem, to je ďaleko?|Дякую, це далеко?|Спасибо, это далеко?", "Dobrú chuť.", "Mám horúčku.", "Dnes je zamračené."], ["Dobrý večer, máte rezerváciu?|Добрий вечір, у вас є бронювання?|Добрый вечер, у вас есть бронь?", "Áno, na meno Kovalenko.|Так, на прізвище Коваленко.|Да, на фамилию Коваленко.", "Áno, mám rád hrady.", "Nie, ďakujem, nemám hlad.", "Dobrú noc."]]}, {"n": "Trnava", "e": "⛪", "b": "Старе місто з багатьма церквами. Його недарма звуть Малим Римом.|Старый город со множеством церквей. Его недаром зовут Малым Римом.", "sc": "Ранок у Трнаві: пекарня, прогулянка до церков і автобус далі.|Утро в Трнаве: пекарня, прогулка к церквям и автобус дальше.", "so": "дзвіночок із Малого Риму|колокольчик из Малого Рима", "q": [["Dobré ráno, čo to bude?|Добрий ранок, що вам?|Доброе утро, что вам?", "Dobrý deň, dve žemle a chlieb, prosím.|Добрий день, дві булочки й хліб, будь ласка.|Добрый день, две булочки и хлеб, пожалуйста.", "Dobrú noc, mám psa.", "Nemám čas na kino.", "Bývam na treťom poschodí."], ["To bude dve eurá tridsať.|Це буде два євро тридцять.|С вас два евро тридцать.", "Nech sa páči, tu je päť eur.|Прошу, ось п'ять євро.|Пожалуйста, вот пять евро.", "Nech sa páči, mám tri sestry.", "Prepáčte, kde je pošta?", "Ďakujem, už som sýty."], ["Trnava sa volá Malý Rím, lebo má veľa kostolov. Chcete ich vidieť?|Трнаву називають Малим Римом, бо в ній багато церков. Хочете їх побачити?|Трнаву называют Малым Римом, потому что в ней много церквей. Хотите их увидеть?", "Áno, rád by som videl aspoň jeden kostol.|Так, я хотів би побачити бодай одну церкву.|Да, я хотел бы увидеть хотя бы одну церковь.", "Áno, rád jem kostoly na obed.", "Nie, volám sa Ján.", "Áno, mám hlad."], ["Máte študentský preukaz?|У вас є студентська посвідка?|У вас есть студенческое удостоверение?", "Áno, tu je môj preukaz.|Так, ось моя посвідка.|Да, вот моё удостоверение.", "Áno, je pekne.", "Nie, nemám čas.", "Dobre, dám si polievku."], ["Ďalší autobus ide o desiatej.|Наступний автобус їде о десятій.|Следующий автобус идёт в десять.", "Ďakujem, to stihnem.|Дякую, це я встигну.|Спасибо, это я успею.", "Ďakujem, mám rád zimu.", "Dobre, ale už som v škole.", "Prosím, jeden koláč."]]}, {"n": "Nitra", "e": "📚", "b": "Одне зі старих міст Словаччини, де багато студентів.|Один из старых городов Словакии, где много студентов.", "sc": "Ти новий студент: потрібні документи, гуртожиток, бібліотека й обід.|Ты новый студент: нужны документы, общежитие, библиотека и обед.", "so": "студентська картка|студенческая карточка", "q": [["Dobrý deň, ste nový študent?|Добрий день, ви новий студент?|Добрый день, вы новый студент?", "Áno, začínam štúdium v septembri.|Так, починаю навчання у вересні.|Да, начинаю учёбу в сентябре.", "Áno, mám rád chladničku.", "Nie, dnes je streda.", "Volám sa Marek, a vy?"], ["Potrebujete potvrdenie o štúdiu?|Вам потрібна довідка про навчання?|Вам нужна справка об учёбе?", "Áno, a ako dlho to trvá?|Так, а скільки це триває?|Да, а как долго это занимает?", "Áno, mám psa.", "Nie, ďakujem, nemám dážď.", "Dobrú chuť, ďakujem."], ["Kde bývate?|Де ви живете?|Где вы живёте?", "Bývam na internáte neďaleko školy.|Я живу в гуртожитку неподалік школи.|Я живу в общежитии недалеко от школы.", "Je mi dvadsať rokov.", "Bývam v nedeľu.", "Idem na vlak."], ["Knižnica sa zatvára o šiestej.|Бібліотека зачиняється о шостій.|Библиотека закрывается в шесть.", "Ďakujem, ešte mám hodinu.|Дякую, у мене ще є година.|Спасибо, у меня ещё есть час.", "Ďakujem, mám rád šesť.", "Dobre, kúpim si lístok.", "Nie, nemám horúčku."], ["Dáte si obed v jedálni?|Пообідаєте в їдальні?|Пообедаете в столовой?", "Áno, čo majú dnes na obed?|Так, що сьогодні на обід?|Да, что сегодня на обед?", "Áno, mám obed v kabáte.", "Nie, ďakujem, nemám pero.", "Dobrú noc, dnes je pondelok."]]}, {"n": "Trenčín", "e": "🗝️", "b": "Над містом стоїть великий замок, який можна оглянути з екскурсією.|Над городом стоит большой замок, который можно осмотреть с экскурсией.", "sc": "Квитки, екскурсія та сувеніри.|Билеты, экскурсия и сувениры.", "so": "ключ від замку|ключ от замка", "q": [["Vitajte v Trenčíne! Chcete si pozrieť hrad?|Вітаємо в Тренчині! Хочете оглянути замок?|Добро пожаловать в Тренчин! Хотите осмотреть замок?", "Áno, koľko stoja lístky?|Так, скільки коштують квитки?|Да, сколько стоят билеты?", "Áno, hrad je v kaviarni.", "Nie, volám sa Katka.", "Dobré ráno, mám sestru."], ["Lístok pre dospelého stojí osem eur.|Квиток для дорослого коштує вісім євро.|Билет для взрослого стоит восемь евро.", "Dobre, dva lístky, prosím.|Добре, два квитки, будь ласка.|Хорошо, два билета, пожалуйста.", "Dobre, dva dni v zime.", "Ďakujem, už som doma.", "Nie, nemám rád jablká."], ["Prehliadka začína o jedenástej pri bráne.|Екскурсія починається об одинадцятій біля брами.|Экскурсия начинается в одиннадцать у ворот.", "Rozumiem, budem tam skôr.|Зрозуміло, буду там раніше.|Понятно, буду там раньше.", "Rozumiem, brána je horúca.", "Nerozumiem, kúpil som chlieb.", "Nie, mám rád ráno."], ["Máte nejaké otázky?|У вас є якісь запитання?|У вас есть какие-нибудь вопросы?", "Áno, kto býval na hrade?|Так, хто жив у замку?|Да, кто жил в замке?", "Áno, hrad je dobrý chlieb.", "Nie, mám päť rokov.", "Áno, dnes je piatok."], ["Chcete pohľadnicu alebo magnetku?|Хочете листівку чи магніт?|Хотите открытку или магнит?", "Poprosím jednu pohľadnicu a známku.|Одну листівку й марку, будь ласка.|Одну открытку и марку, пожалуйста.", "Poprosím jednu polievku a dážď.", "Mám rád zimu a hory.", "Ďakujem, bývam v hrade."]]}, {"n": "Žilina", "e": "🚂", "b": "Важливий залізничний вузол на півночі країни.|Важный железнодорожный узел на севере страны.", "sc": "Поїзд запізнюється, а рюкзак пропав. Поясни все працівникові вокзалу.|Поезд опаздывает, а рюкзак пропал. Объясни всё работнику вокзала.", "so": "квиток на поїзд|билет на поезд", "q": [["Dobrý deň, máte lístok?|Добрий день, у вас є квиток?|Добрый день, у вас есть билет?", "Áno, tu je. Ide tento vlak do Popradu?|Так, ось він. Цей поїзд їде до Попраду?|Да, вот он. Этот поезд идёт до Попрада?", "Nie, ďakujem, nechcem kávu.", "Áno, mám rád vlaky v zime.", "Prepáčte, bývam v Žiline."], ["Áno, ale má meškanie dvadsať minút.|Так, але він запізнюється на двадцять хвилин.|Да, но он опаздывает на двадцать минут.", "Dobre, počkám na nástupišti.|Добре, зачекаю на платформі.|Хорошо, подожду на платформе.", "Dobre, kúpim si dvadsať kníh.", "Nie, ďakujem, nemám hlad.", "Dobre, zajtra mám narodeniny."], ["Čo ste stratili?|Що ви загубили?|Что вы потеряли?", "Stratil som čierny batoh s dokladmi.|Я загубив чорний рюкзак з документами.|Я потерял чёрный рюкзак с документами.", "Kúpil som si čierny batoh.", "Mám rád dokumenty.", "Je to ďaleko od mora."], ["Kedy a kde ste ho videli naposledy?|Коли й де ви бачили його востаннє?|Когда и где вы видели его в последний раз?", "Mal som ho vo vlaku, asi pred hodinou.|Він був зі мною в поїзді, десь годину тому.|Он был у меня в поезде, примерно час назад.", "Mal som ho zajtra v obchode.", "Videl som film o hodine.", "Volám sa Dušan."], ["Dáme vám vedieť, keď ho nájdeme.|Ми повідомимо вам, коли знайдемо.|Мы сообщим вам, когда найдём.", "Samozrejme, ďakujem za pomoc.|Звичайно, дякую за допомогу.|Конечно, спасибо за помощь.", "Samozrejme, mám rád číslo päť.", "Nie, dnes je streda.", "Prosím, jeden lístok do Žiliny."]]}, {"n": "Banská Bystrica", "e": "⏰", "b": "У центрі міста стоїть відома похила годинникова вежа.|В центре города стоит известная наклонная часовая башня.", "sc": "Ринок, покупки й сувеніри.|Рынок, покупки и сувениры.", "so": "годинник-сувенір|сувенирные часы", "q": [["Dobrý deň, čo vám môžem ponúknuť?|Добрий день, що вам запропонувати?|Добрый день, что вам предложить?", "Poprosím kilo jabĺk a pol kila sliviek.|Прошу кіло яблук і півкіло слив.|Пожалуйста, килограмм яблок и полкило слив.", "Poprosím jednu hodinu času.", "Mám rád jablká v noci.", "Nie, ďakujem, už mám päť rokov."], ["Je to spolu štyri eurá päťdesiat.|Разом це чотири євро п'ятдесят.|Всего четыре евро пятьдесят.", "Nech sa páči. Môžem platiť kartou?|Прошу. Чи можна заплатити карткою?|Пожалуйста. Можно заплатить картой?", "Nech sa páči, mám rád kartu.", "Ďakujem, mám tri kilá.", "Nie, dnes je sobota."], ["V meste je známa šikmá hodinová veža. Videli ste ju?|У місті є відома похила годинникова вежа. Ви її бачили?|В городе есть известная наклонная часовая башня. Вы её видели?", "Ešte nie, kde presne stojí?|Ще ні, де саме вона стоїть?|Ещё нет, где именно она стоит?", "Ešte nie, mám rád hodiny v zime.", "Áno, bývam vo veži.", "Áno, kúpil som si ju na trhu."], ["Chcete si kúpiť suvenír? Toto je ručne vyrobené.|Хочете купити сувенір? Це зроблене вручну.|Хотите купить сувенир? Это сделано вручную.", "Je krásny. Máte aj menší?|Він гарний. Є менший?|Он красивый. Есть поменьше?", "Nie, ďakujem, už som jedol raňajky.", "Ďakujem, dnes ráno pršalo.", "Áno, mám rád ruky."], ["Zľavu vám môžem dať päť percent.|Знижку я можу дати п'ять відсотків.|Скидку могу дать пять процентов.", "Dobre, beriem to. Ďakujem.|Добре, беру. Дякую.|Хорошо, беру. Спасибо.", "Dobre, kúpim si päť percent.", "Prepáčte, kde je zastávka?", "Nie, mám rád jeseň."]]}, {"n": "Poprad", "e": "🏔️", "b": "Звідси починається дорога до Високих Татр.|Отсюда начинается дорога в Высокие Татры.", "sc": "Похід у гори: погода, спорядження й краєвиди.|Поход в горы: погода, снаряжение и виды.", "so": "значок Татр|значок Татр", "q": [["Pôjdeme dnes na túru. Čo hovorí predpoveď?|Сьогодні підемо в похід. Що каже прогноз?|Сегодня пойдём в поход. Что говорит прогноз?", "Ráno bude slnečno, ale poobede môže pršať.|Вранці буде сонячно, але по обіді може бути дощ.|Утром будет солнечно, но после обеда может пойти дождь.", "Ráno budem pršať.", "Mám rád sneh a jablká.", "Poobede som bol v škole."], ["Máte vhodnú obuv a bundu?|У вас є відповідне взуття й куртка?|У вас есть подходящая обувь и куртка?", "Áno, mám pevné topánky a teplú bundu.|Так, у мене міцне взуття й тепла куртка.|Да, у меня крепкая обувь и тёплая куртка.", "Nie, mám rád plávať v zime.", "Áno, mám horúci vlak.", "Nie, voda je ďaleko od mesta."], ["Pôjdeme pomaly, cesta na chatu trvá asi dve hodiny.|Йтимемо повільно, дорога до гірського будиночка триває години дві.|Пойдём медленно, дорога до хижины занимает часа два.", "Dobre, a môžeme si cestou oddýchnuť?|Добре, а можна відпочити дорогою?|Хорошо, а можно отдохнуть по дороге?", "Dobre, mám dve hodiny v taške.", "Nie, nemám rád dve rodiny.", "Dobre, chata je zelená v nedeľu."], ["Au, bolí ma noha. Máte obväz?|Ой, мені болить нога. У вас є бинт?|Ой, у меня болит нога. У вас есть бинт?", "Áno, tu je lekárnička. Sadnite si, prosím.|Так, ось аптечка. Сядьте, будь ласка.|Да, вот аптечка. Сядьте, пожалуйста.", "Nie, nemám rád nohy.", "Prepáčte, bývam v hoteli.", "Áno, dáme si polievku."], ["Pozrite, aký krásny výhľad!|Погляньте, який гарний краєвид!|Посмотрите, какой красивый вид!", "Máte pravdu, urobme si fotku.|Ви маєте рацію, зробімо фото.|Вы правы, сделаем фото.", "Máte pravdu, jem fotku na raňajky.", "Nie, ďakujem, nechcem lístok.", "Dobrú chuť, ďakujem."]]}, {"n": "Košice", "e": "🍲", "b": "Друге за величиною місто Словаччини. Тут стоїть собор святої Єлизавети, найбільша церква країни.|Второй по величине город Словакии. Здесь стоит собор святой Елизаветы, самая большая церковь страны.", "sc": "Фінал мандрівки: вечеря в ресторані.|Финал путешествия: ужин в ресторане.", "so": "рецепт галушок|рецепт галушек", "q": [["Dobrý večer, vitajte v Košiciach. Máte rezerváciu?|Добрий вечір, вітаємо в Кошицях. У вас є бронювання?|Добрый вечер, добро пожаловать в Кошице. У вас есть бронь?", "Nie, ale máte voľný stôl pre dvoch?|Ні, але чи є вільний столик на двох?|Нет, но есть ли свободный столик на двоих?", "Nie, mám rád stoly v zime.", "Áno, dnes je piatok.", "Dobré ráno, dve kávy."], ["Odporúčam dnes halušky s bryndzou.|Рекомендую сьогодні галушки з бринзою.|Рекомендую сегодня галушки с бринзой.", "Dobre, dám si to. A na pitie vodu, prosím.|Добре, візьму це. А пити — воду, будь ласка.|Хорошо, возьму это. А пить — воду, пожалуйста.", "Dobre, dám si dážď a vodu.", "Nie, ďakujem, mám päť halušiek v taške.", "Dobre, dám si ťa."], ["Ako vám chutilo?|Як вам смакувало?|Как вам понравилось?", "Výborne, ďakujem. Môžeme platiť?|Чудово, дякую. Можна розрахуватися?|Отлично, спасибо. Можно расплатиться?", "Áno, bol som tam včera.", "Nie, volám sa Jana.", "Výborne, ďakujem. Môžeme platiť dážď?"], ["Spolu to bude dvadsaťdva eur. Platíte spolu?|Разом це двадцять два євро. Платите разом?|Всего двадцать два евро. Платите вместе?", "Nie, platíme zvlášť, prosím.|Ні, платимо окремо, будь ласка.|Нет, платим отдельно, пожалуйста.", "Nie, platím lístkom.", "Áno, o dvadsiatej.", "Prepáčte, to nie je môj batoh."], ["Ďakujeme, že ste prišli. Šťastnú cestu!|Дякуємо, що завітали. Щасливої дороги!|Спасибо, что пришли. Счастливого пути!", "Ďakujem, bolo to krásne. Dovidenia!|Дякую, було чудово. До побачення!|Спасибо, было прекрасно. До свидания!", "Dobrú chuť, a dovidenia!", "Dobré ráno, ďakujem.", "Prepáčte, mám hlad."]]}];
+const TITLES=["Новачок","Мандрівник","Знавець","Балакун","Дослідник","Майстер слова","Поліглот","Експерт","Віртуоз","Легенда"];
+const lvOf=x=>Math.floor(Math.sqrt(x/50))+1, lvStart=L=>50*(L-1)*(L-1), titleOf=L=>TITLES[Math.min(L-1,TITLES.length-1)];
+const NQ=[];let busyN=false;
+function notice(t){NQ.push(t);if(!busyN)nextN()}
+function nextN(){const t=NQ.shift();if(!t){busyN=false;return}busyN=true;toast(t);setTimeout(nextN,2300)}
+function gain(n){const a=lvOf(game.xp);game.xp+=n;const b=lvOf(game.xp);if(b>a)notice(`Новий рівень ${b}: ${titleOf(b)}!`);checkBadges();save()}
+const QUESTS=[["ans","Дай 20 відповідей",20],["newW","Вивчи 5 нових слів",5],["dlg","Пройди діалог",1],["read","Прочитай текст",1],["speak","Скажи 5 фраз уголос",5],["dict","Напиши 5 слів під диктовку",5],["build","Склади 3 речення",3],["unit","Пройди тест уроку курсу",1],["game","Зіграй у гру",1]];
+const todaysQuests=()=>[0,3,6].map(o=>QUESTS[(today()+o)%QUESTS.length]);
+function rollDay(){if(game.qd!==today()){game.qd=today();game.qc={};game.qdone={}}}
+function tick(name,n=1){
+ rollDay();game.qc[name]=(game.qc[name]||0)+n;let all=true;
+ for(const [id,label,need] of todaysQuests()){
+  if(game.qc[id]>=need&&!game.qdone[id]){game.qdone[id]=1;notice("Квест виконано: "+label+" · +20 XP");gain(20)}
+  if(!game.qdone[id])all=false;
+ }
+ if(all&&!game.qdone.all){game.qdone.all=1;game.qtot++;notice("Усі квести дня! +50 XP");gain(50)}
+ save();
+}
+const learnedAll=()=>Object.values(srs).filter(r=>r.n>0).length;
+const LEVEL_UNITS=[10,12,8,6,5];
+const unitsDone=(lang,lv)=>{const pre=`unit_${lang}_${lv}_`;return Object.keys(gram).filter(k=>k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))&&gram[k]>=80).length};
+const advDone=()=>Object.values(game.adv).filter(v=>v>=4).length;
+const BADGES=[
+ ["w1","🌱","Перше слово","Вивчи перше слово",()=>learnedAll()>=1],
+ ["w50","📗","50 слів","Вивчи 50 слів",()=>learnedAll()>=50],
+ ["w100","📘","100 слів","Вивчи 100 слів",()=>learnedAll()>=100],
+ ["w300","📚","300 слів","Вивчи 300 слів",()=>learnedAll()>=300],
+ ["w1000","🏛️","1000 слів","Вивчи 1000 слів",()=>learnedAll()>=1000],
+ ["s3","🔥","3 дні поспіль","Вчися 3 дні поспіль",()=>streak()>=3],
+ ["s7","🔥","Тиждень","Вчися 7 днів поспіль",()=>streak()>=7],
+ ["s30","🏆","Місяць","Вчися 30 днів поспіль",()=>streak()>=30],
+ ["u1","🎯","Перший урок","Пройди перший урок курсу",()=>Object.keys(gram).some(k=>/^unit_(sk|en)_[A-C]\d_\d+$/.test(k)&&gram[k]>=80)],
+ ...LEVELS.map((L,i)=>["c"+L,"🎓","Курс "+L,"Пройди всі уроки рівня "+L,()=>unitsDone("sk",L)>=LEVEL_UNITS[i]]),
+ ["d10","💬","10 діалогів","Пройди 10 діалогів",()=>Object.keys(gram).filter(k=>k.startsWith("dlg_")).length>=10],
+ ["xp500","⭐","500 XP","Набери 500 XP",()=>game.xp>=500],
+ ["xp2000","🌟","2000 XP","Набери 2000 XP",()=>game.xp>=2000],
+ ["q1","✅","День квестів","Виконай всі квести за день",()=>game.qtot>=1],
+ ["q7","🗓️","7 днів квестів","Виконай квести за 7 днів",()=>game.qtot>=7],
+ ["a1","🗺️","Перше місто","Пройди перше місто мандрівки",()=>advDone()>=1],
+ ["a8","🇸🇰","Мандрівник","Пройди всі міста Словаччини",()=>advDone()>=ADV.length],
+ ["g1","🎮","Гравець","Зіграй у міні-гру",()=>(game.best.played||0)>=1],
+ ["b20","⚡","Блискавка","Набери 20 у Блискавці",()=>(game.best.blitz||0)>=20],
+ ["p30","🧠","Швидка пам'ять","Пройди «Пари» за 30 секунд",()=>game.best.pairs>0&&game.best.pairs<=30]
+];
+function checkBadges(){
+ const silent=!game.init;
+ for(const [id,e,name,desc,test] of BADGES){
+  if(!game.badges[id]&&test()){game.badges[id]=1;if(!silent)notice(`Новий значок: ${e} ${name}`)}
+ }
+ game.init=1;
+}
+function xpCard(){
+ rollDay();const L=lvOf(game.xp),a=lvStart(L),b=lvStart(L+1),dn=todaysQuests().filter(x=>game.qdone[x[0]]).length;
+ return `<button class="card" id="qg" style="display:block;width:100%;text-align:left;margin-top:12px"><div class="row" style="align-items:center"><div><b style="font-size:19px">Рівень ${L} · ${titleOf(L)}</b><div class="mut">${game.xp-a} з ${b-a} XP</div></div><div style="flex:0 0 auto;text-align:right"><b style="color:var(--gold)">${dn}/3</b><div class="mut">квести дня</div></div></div>${bar(Math.round((game.xp-a)/(b-a)*100),"var(--gold)")}</button>`;
+}
+function gameTab(){
+ rollDay();const L=lvOf(game.xp),a=lvStart(L),b=lvStart(L+1),earned=BADGES.filter(x=>game.badges[x[0]]).length;
+ screen(`<h1>Гра</h1>
+ <div class="card"><div class="mut">Рівень ${L}</div><b style="font-size:24px">${titleOf(L)}</b>${bar(Math.round((game.xp-a)/(b-a)*100),"var(--gold)")}<div class="mut">${game.xp} XP · ще ${b-game.xp} до рівня ${L+1}</div></div>
+ <h2>Квести дня</h2><div class="card">${todaysQuests().map(([id,label,need])=>{const v=Math.min(game.qc[id]||0,need),d=game.qdone[id];return `<div style="margin-bottom:12px"><div class="row" style="align-items:center"><b>${d?"✅ ":""}${label}</b><span class="mut" style="flex:0 0 auto;text-align:right">${v}/${need}</span></div>${bar(v/need*100,d?"var(--mint)":"var(--gold)")}</div>`}).join("")}<div class="mut">+20 XP за квест і +50 XP за всі три${game.qdone.all?". Сьогодні вже забрано!":""}</div></div>
+ <h2>Мандрівка по Словаччині</h2><div class="card"><div class="mut">Пройдено міст: ${advDone()} з ${ADV.length}</div>${bar(advDone()/ADV.length*100,"var(--mint)")}<button class="cta" id="adv">${advDone()?"Продовжити мандрівку":"Вирушити"}</button></div>
+ <h2>Міні-ігри</h2><div class="row"><button class="card" id="gp" style="text-align:left"><b>Пари слів</b><div class="mut">${game.best.pairs?"Рекорд: "+game.best.pairs+" с":"Знайди пари"}</div></button><button class="card" id="gb" style="text-align:left"><b>Блискавка</b><div class="mut">${game.best.blitz?"Рекорд: "+game.best.blitz:"60 секунд"}</div></button></div>
+ <h2>Значки · ${earned} з ${BADGES.length}</h2><div class="badges">${BADGES.map(([id,e,name])=>`<button class="bd ${game.badges[id]?"":"off"}" data-b="${id}"><i>${e}</i>${name}</button>`).join("")}</div>`);
+ $("adv").onclick=adventure;$("gp").onclick=pairs;$("gb").onclick=blitz;
+ on("[data-b]",el=>{const b=BADGES.find(x=>x[0]===el.dataset.b);toast(`${b[1]} ${b[2]}: ${b[3]}${game.badges[b[0]]?" ✓":""}`)});
+}
+// мандрівка
+const t2=x=>x.split("|")[s.nat==="uk"?0:1];
+const cityOk=i=>i===0||(game.adv[ADV[i-1].n]||0)>=4;
+function adventure(){
+ if(s.lang!=="sk"){
+  screen(`<button class="mut" id="back">← Гра</button><h1>Мандрівка</h1><div class="card"><p>Мандрівка йде словацькою. Перемкнути мову навчання на словацьку?</p><button class="cta" id="sw">Так, словацька</button></div>`);
+  $("back").onclick=()=>go("game");$("sw").onclick=()=>{s.lang="sk";rebuild();save();adventure()};return;
+ }
+ const done=advDone();
+ $("nav").style.display="";
+ screen(`<button class="mut" id="back">← Гра</button><h1>Мандрівка по Словаччині</h1><div class="mut">Розмовляй із місцевими. Щоб їхати далі, відповідай правильно на 4 з 5 реплік.</div>
+ ${done===ADV.length?`<div class="card" style="text-align:center;margin-top:14px"><div style="font-size:44px">🎓</div><b style="font-size:21px">Диплом мандрівника</b><div class="mut">Ти пройшов усі ${ADV.length} міст Словаччини!</div></div>`:""}
+ ${ADV.map((c,i)=>{const sc=game.adv[c.n]||0,ok=cityOk(i),cl=sc>=4;return `<button class="card city ${ok?"":"lock"}" data-c="${i}"><span class="em">${ok?c.e:"🔒"}</span><span><b>${c.n}</b><div class="mut">${cl?"Пройдено · "+sc+" з 5 · "+t2(c.so):ok?"Відкрито":"Спершу пройди "+ADV[i-1].n}</div></span></button>`}).join("")}`);
+ $("back").onclick=()=>go("game");
+ on("[data-c]",el=>{const i=+el.dataset.c;if(!cityOk(i))return toast("Спершу пройди "+ADV[i-1].n);cityIntro(i)});
+}
+function cityIntro(i){
+ const c=ADV[i];
+ screen(`<button class="mut" id="back">← Мапа</button><div class="card" style="margin-top:14px;text-align:center"><div style="font-size:54px">${c.e}</div><h1>${c.n}</h1><p>${t2(c.b)}</p><p class="mut">${t2(c.sc)}</p><button class="cta" id="go">Вирушити</button></div>`);
+ $("back").onclick=adventure;$("go").onclick=()=>advRun(i,0,0);
+}
+function advRun(ci,n,right){
+ $("nav").style.display="none";
+ const c=ADV[ci];
+ if(n>=c.q.length)return advEnd(ci,right);
+ const [them,good,...bad]=c.q[n], opts=shuffle([sk(good),...bad]);
+ screen(`<button class="mut" id="back">✕ Вийти</button><div class="mut">${c.e} ${c.n} · ${n+1} з ${c.q.length}</div>${bar(n/c.q.length*100,"var(--gold)")}<div class="bubble"><b lang="sk">${sk(them)}</b><div>${tr(them)}</div><button class="hear" id="hear">${svg(SOUND,18)}Прослухати</button></div><div class="mut" style="margin-top:16px">Твоя відповідь:</div>${opts.map(o=>`<button class="opt" lang="sk">${o}</button>`).join("")}<div id="after"></div>`,"slide");
+ $("back").onclick=adventure;$("hear").onclick=()=>say(sk(them));
+ let done=false;
+ on(".opt",(b,k)=>{
+  if(done)return;done=true;const ok=opts[k]===sk(good);
+  if(!ok)b.classList.add("no");
+  document.querySelectorAll(".opt")[opts.indexOf(sk(good))].classList.add("ok");
+  count();if(ok)gain(3);
+  $("after").innerHTML=`<p style="text-align:center">${tr(good)}</p><button class="cta" id="next">Далі</button>`;
+  $("next").onclick=()=>advRun(ci,n+1,right+(ok?1:0));
+  $("next").scrollIntoView({block:"nearest"});
+ });
+}
+function advEnd(ci,right){
+ const c=ADV[ci],first=(game.adv[c.n]||0)<4,pass=right>=4;
+ game.adv[c.n]=Math.max(game.adv[c.n]||0,right);
+ if(pass&&first)gain(100);
+ save();tick("game");checkBadges();save();
+ const all=advDone()===ADV.length;
+ screen(`<div class="card" style="text-align:center;margin-top:50px;padding:30px 20px"><div style="font-size:54px">${pass?c.e:"🧳"}</div><h1>${right} з ${c.q.length}</h1><p style="font-weight:800;color:${pass?"var(--mint)":"var(--pink)"}">${pass?(all?"Це була остання зупинка! Ти отримав диплом мандрівника.":"Місто пройдено!"):"Поки що не вийшло, потрібно 4 з 5"}</p>${pass?`<p class="mut">Сувенір: ${t2(c.so)}${first?" · +100 XP":""}</p>`:'<p class="mut">Спробуй ще раз, відповіді будуть тими самими.</p>'}<button class="cta" id="ok">${pass?"До мапи":"Спробувати знову"}</button></div>`);
+ $("ok").onclick=()=>pass?adventure():advRun(ci,0,0);
+}
+// міні-гра «Пари»
+function pairs(){
+ $("nav").style.display="none";
+ const ws=shuffle(lvWords()).slice(0,6);
+ const tiles=shuffle(ws.flatMap((w,i)=>[{i,t:tgt(w),w,tg:1},{i,t:nat(w)}]));
+ let sel=null,found=0,miss=0,t0=0,iv=null;
+ screen(`<button class="mut" id="back">✕ Вийти</button><h1>Пари слів</h1><div class="mut">Знайди слово й його переклад. Час: <b id="pt">0</b> с</div><div class="pgrid">${tiles.map((x,k)=>`<button class="pt" data-k="${k}" ${x.tg?'lang="'+s.lang+'"':""}>${x.t}</button>`).join("")}</div>`);
+ $("back").onclick=()=>{clearInterval(iv);go("game")};
+ const bt=document.querySelectorAll(".pt");
+ on(".pt",(el,k)=>{
+  if(el.classList.contains("ok")||sel===k)return;
+  if(!t0){t0=Date.now();iv=setInterval(()=>{if(!$("pt"))return clearInterval(iv);$("pt").textContent=Math.round((Date.now()-t0)/1000)},500)}
+  if(tiles[k].tg)speak(tiles[k].w);
+  if(sel===null){sel=k;el.classList.add("sel");return}
+  const a=sel;sel=null;bt[a].classList.remove("sel");
+  if(tiles[a].i===tiles[k].i){bt[a].classList.add("ok");el.classList.add("ok");found++;
+   if(found===ws.length){clearInterval(iv);const sec=Math.round((Date.now()-t0)/1000)+miss*2;pairsEnd(sec,miss)}}
+  else{miss++;bt[a].classList.add("no");el.classList.add("no");setTimeout(()=>{bt[a].classList.remove("no");el.classList.remove("no")},500)}
+ });
+}
+function pairsEnd(sec,miss){
+ const rec=!game.best.pairs||sec<game.best.pairs;if(rec)game.best.pairs=sec;
+ game.best.played=(game.best.played||0)+1;gain(25);tick("game");save();
+ screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><div style="font-size:48px">🧠</div><h1>${sec} с</h1><p class="mut">помилок: ${miss} (кожна додає 2 с) · +25 XP</p>${rec?'<p style="font-weight:800;color:var(--mint)">Новий рекорд!</p>':`<p class="mut">Рекорд: ${game.best.pairs} с</p>`}<button class="cta" id="again">Ще раз</button><button class="say" id="back">До гри</button></div>`);
+ $("again").onclick=pairs;$("back").onclick=()=>go("game");
+}
+// міні-гра «Блискавка»
+function blitz(){
+ $("nav").style.display="none";
+ let t=60,score=0,k=0,iv=null;const pool=shuffle(lvWords());
+ function next(){
+  if(!$("bt"))return;
+  const w=pool[k++%pool.length],back=k%2===0,show=back?nat:tgt,pick=back?tgt:nat;
+  const others=shuffle(lvWords().filter(x=>pick(x)!==pick(w)&&show(x)!==show(w))).slice(0,3), opts=shuffle([pick(w),...others.map(pick)]);
+  $("bq").innerHTML=`<div class="card" style="text-align:center;padding:26px 16px"><b style="font-size:26px">${show(w)}</b></div>${opts.map(o=>`<button class="opt">${o}</button>`).join("")}`;
+  let done=false;
+  on("#bq .opt",(b,i)=>{
+   if(done)return;done=true;const ok=opts[i]===pick(w);b.classList.add(ok?"ok":"no");
+   if(ok)score++;count();$("bs").textContent=score;
+   setTimeout(next,ok?250:600);
+  });
+ }
+ screen(`<button class="mut" id="back">✕ Вийти</button><h1>Блискавка</h1><div class="row"><div class="card stat"><b id="bt" style="color:var(--gold)">60</b><span class="mut">секунд</span></div><div class="card stat"><b id="bs" style="color:var(--mint)">0</b><span class="mut">очок</span></div></div><div id="bq"></div>`);
+ $("back").onclick=()=>{clearInterval(iv);go("game")};
+ iv=setInterval(()=>{
+  if(!$("bt"))return clearInterval(iv);
+  $("bt").textContent=--t;if(t<=0){clearInterval(iv);blitzEnd(score)}
+ },1000);
+ next();
+}
+function blitzEnd(score){
+ const rec=score>(game.best.blitz||0);if(rec)game.best.blitz=score;
+ game.best.played=(game.best.played||0)+1;gain(score*2);tick("game");save();
+ screen(`<div class="card" style="text-align:center;margin-top:60px;padding:30px 20px"><div style="font-size:48px">⚡</div><h1>${score}</h1><p class="mut">правильних за 60 секунд · +${score*2} XP</p>${rec&&score?'<p style="font-weight:800;color:var(--mint)">Новий рекорд!</p>':`<p class="mut">Рекорд: ${game.best.blitz||0}</p>`}<button class="cta" id="again">Ще раз</button><button class="say" id="back">До гри</button></div>`);
+ $("again").onclick=blitz;$("back").onclick=()=>go("game");
+}
+checkBadges();
 save();go("home");
 setTimeout(()=>$("splash")?.remove(),1500);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
